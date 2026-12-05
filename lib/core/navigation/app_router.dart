@@ -2,7 +2,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/focus/focus_screen.dart';
 import '../../features/progress/progress_screen.dart';
+import '../../features/routines/routine_form_screen.dart';
+import '../../features/routines/routine_list_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/today/routine_detail_screen.dart';
 import '../../features/today/today_screen.dart';
 import '../../features/usage/usage_screen.dart';
 import 'home_shell.dart';
@@ -22,6 +25,26 @@ GoRouter createRouter() {
           branch('/progress', (context, state) => const ProgressScreen()),
           branch('/usage', (context, state) => const UsageScreen()),
         ],
+      ),
+      GoRoute(
+        path: '/today/:id',
+        builder: (context, state) => RoutineDetailScreen(
+          routineId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: '/routines',
+        builder: (context, state) => const RoutineListScreen(),
+      ),
+      GoRoute(
+        path: '/routines/new',
+        builder: (context, state) => const RoutineFormScreen(),
+      ),
+      GoRoute(
+        path: '/routines/:id/edit',
+        builder: (context, state) => RoutineFormScreen(
+          routineId: int.parse(state.pathParameters['id']!),
+        ),
       ),
       GoRoute(
         path: '/settings',
