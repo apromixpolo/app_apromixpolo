@@ -6,12 +6,13 @@ App Android hecha en Flutter para construir disciplina y reducir el tiempo en re
 
 ## Estado
 
-En fase de definición. El código actual es la plantilla inicial de Flutter.
+En construcción: estructura, tema, navegación y base de datos.
 
 ## Ejecutar
 
 ```bash
 flutter pub get
+dart run build_runner build
 flutter run
 ```
 
