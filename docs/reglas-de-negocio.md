@@ -6,6 +6,7 @@
 - Se puede cumplir hasta las 11:59 p. m.; después queda como no cumplida.
 - Al eliminar una rutina, se desactiva para conservar el historial.
 - Una rutina automática necesita hora obligatoria.
+- Si la rutina de hoy sigue pendiente, eliminarla o quitarle el día se aplica desde mañana.
 
 ## Racha
 - Un día cuenta cuando todas las rutinas programadas están cumplidas, aunque sea en versión mínima.

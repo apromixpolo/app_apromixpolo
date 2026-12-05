@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/section_card.dart';
 import '../../data/providers/routine_providers.dart';
 import '../../data/repositories/routine_repository.dart';
 import '../../domain/routine_rules.dart';
@@ -139,7 +140,10 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('¿Eliminar rutina?'),
-        content: const Text('Tu historial se conservará.'),
+        content: const Text(
+          'Tu historial se conservará. Si hoy está pendiente, '
+          'se quitará desde mañana.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -159,13 +163,47 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
     if (mounted) context.go('/today');
   }
 
+  Widget _priorityOption(int value) {
+    final scheme = Theme.of(context).colorScheme;
+    const minutes = {1: 5, 2: 10, 3: 15};
+    final selected = _priority == value;
+    return Expanded(
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: Card(
+          color: selected ? scheme.primaryContainer : null,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => setState(() => _priority = value),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Column(
+                children: [
+                  if (selected) const Icon(Icons.check, size: 16),
+                  Text(priorityLabels[value]!),
+                  Text('${minutes[value]} min'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final editing = widget.routineId != null;
+    final title = Theme.of(context).textTheme.titleMedium;
     return Scaffold(
       appBar: AppBar(
         title: Text(editing ? 'Editar rutina' : 'Crear rutina'),
         actions: [
+          const Padding(
+            padding: EdgeInsets.only(right: 8),
+            child: Tag(icon: Icons.psychology, label: 'B = MAP'),
+          ),
           if (editing)
             IconButton(
               icon: const Icon(Icons.delete),
@@ -173,6 +211,16 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
               onPressed: _delete,
             ),
         ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton.icon(
+            onPressed: _saving || _loading ? null : _save,
+            icon: const Icon(Icons.check),
+            label: const Text('Guardar rutina'),
+          ),
+        ),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -184,73 +232,110 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 12,
                   children: [
+                    Text('Nombre de la rutina', style: title),
                     TextFormField(
                       controller: _name,
                       decoration: const InputDecoration(
-                        labelText: 'Nombre de la rutina',
+                        hintText: 'Ej. Escribir 10 minutos al despertar',
                       ),
-                      validator: (value) =>
-                          (value ?? '').trim().isEmpty
-                              ? 'Escribe un nombre'
-                              : null,
+                      validator: (value) => (value ?? '').trim().isEmpty
+                          ? 'Escribe un nombre'
+                          : null,
                     ),
+                    Text('Motivo personal', style: title),
                     TextFormField(
                       controller: _reason,
+                      minLines: 2,
+                      maxLines: 4,
                       decoration: const InputDecoration(
-                        labelText: 'Motivo personal',
+                        hintText: '¿Por qué importa esto para tu vida?',
                       ),
                     ),
-                    const Text('Días de la semana'),
-                    Wrap(
+                    SectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 8,
+                        children: [
+                          const Text('Días de la semana'),
+                          Wrap(
+                            spacing: 6,
+                            children: [
+                              for (final day in weekdayLabels.entries)
+                                FilterChip(
+                                  showCheckmark: false,
+                                  label: Text(day.value),
+                                  selected: _weekdays.contains(day.key),
+                                  onSelected: (selected) => setState(
+                                    () => selected
+                                        ? _weekdays.add(day.key)
+                                        : _weekdays.remove(day.key),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const Divider(),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text(
+                              'Activar automáticamente a la hora elegida',
+                            ),
+                            value: _autoStart,
+                            onChanged: (value) =>
+                                setState(() => _autoStart = value),
+                          ),
+                          Row(
+                            children: [
+                              const Expanded(child: Text('Hora de la señal')),
+                              if (_autoStart) const Text('Obligatoria'),
+                            ],
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _pickTime,
+                            icon: const Icon(Icons.schedule),
+                            label: Text(_time ?? 'Elegir hora'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text('Prioridad y reto de recuperación', style: title),
+                    Row(
                       spacing: 8,
                       children: [
-                        for (final day in weekdayLabels.entries)
-                          FilterChip(
-                            label: Text(day.value),
-                            selected: _weekdays.contains(day.key),
-                            onSelected: (selected) => setState(
-                              () => selected
-                                  ? _weekdays.add(day.key)
-                                  : _weekdays.remove(day.key),
-                            ),
+                        for (final value in priorityLabels.keys)
+                          _priorityOption(value),
+                      ],
+                    ),
+                    SectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 8,
+                        children: [
+                          Text('Versión mínima (días difíciles)', style: title),
+                          TextFormField(controller: _minimum),
+                          const Text(
+                            'Tan pequeña que puedas cumplirla incluso con '
+                            'poca energía.',
                           ),
-                      ],
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Activar automáticamente'),
-                      subtitle: const Text('Necesita una hora'),
-                      value: _autoStart,
-                      onChanged: (value) => setState(() => _autoStart = value),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: _pickTime,
-                      icon: const Icon(Icons.schedule),
-                      label: Text(_time ?? 'Elegir hora'),
-                    ),
-                    const Text('Prioridad'),
-                    SegmentedButton<int>(
-                      segments: [
-                        for (final p in priorityLabels.entries)
-                          ButtonSegment(value: p.key, label: Text(p.value)),
-                      ],
-                      selected: {_priority},
-                      onSelectionChanged: (value) =>
-                          setState(() => _priority = value.first),
-                    ),
-                    TextFormField(
-                      controller: _minimum,
-                      decoration: const InputDecoration(
-                        labelText: 'Versión mínima (días difíciles)',
+                        ],
                       ),
                     ),
-                    const Text('Subtareas'),
-                    for (final field in _subtasks)
+                    Row(
+                      children: [
+                        Expanded(child: Text('Subtareas', style: title)),
+                        TextButton.icon(
+                          onPressed: () =>
+                              setState(() => _subtasks.add(_SubtaskField())),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Añadir paso'),
+                        ),
+                      ],
+                    ),
+                    for (final (index, field) in _subtasks.indexed)
                       TextFormField(
                         key: ObjectKey(field),
                         controller: field.controller,
                         decoration: InputDecoration(
-                          labelText: 'Paso',
+                          prefixText: '${index + 1}. ',
                           suffixIcon: IconButton(
                             icon: const Icon(Icons.close),
                             tooltip: 'Quitar paso',
@@ -263,16 +348,6 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
                           ),
                         ),
                       ),
-                    TextButton.icon(
-                      onPressed: () =>
-                          setState(() => _subtasks.add(_SubtaskField())),
-                      icon: const Icon(Icons.add),
-                      label: const Text('Añadir paso'),
-                    ),
-                    FilledButton(
-                      onPressed: _saving ? null : _save,
-                      child: const Text('Guardar rutina'),
-                    ),
                   ],
                 ),
               ),

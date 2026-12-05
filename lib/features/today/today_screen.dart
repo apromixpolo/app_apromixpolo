@@ -6,6 +6,7 @@ import '../../data/providers/routine_providers.dart';
 import '../../data/repositories/routine_repository.dart';
 import '../../domain/routine_rules.dart';
 import '../routines/routine_labels.dart';
+import 'today_widgets.dart';
 
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
@@ -49,67 +50,58 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   Widget _content(List<TodayRoutine> items) {
+    final theme = Theme.of(context);
     final visible = items.where((i) => i.column == _column).toList();
-    final next = _nextRoutine(items);
     int count(BoardColumn c) => items.where((i) => i.column == c).length;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
       children: [
+        Text(
+          'Hoy',
+          style: theme.textTheme.headlineMedium
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        Text(spanishDate(DateTime.now())),
+        const SizedBox(height: 16),
+        TodaySummary(items: items, next: _nextRoutine(items), onOpen: _open),
+        const SizedBox(height: 16),
+        SegmentedButton<BoardColumn>(
+          showSelectedIcon: false,
+          segments: [
+            for (final (column, label) in const [
+              (BoardColumn.todo, 'Por hacer'),
+              (BoardColumn.inProgress, 'En curso'),
+              (BoardColumn.done, 'Hecho'),
+            ])
+              ButtonSegment(
+                value: column,
+                label: Text('$label (${count(column)})'),
+              ),
+          ],
+          selected: {_column},
+          onSelectionChanged: (value) => setState(() => _column = value.first),
+        ),
+        const SizedBox(height: 12),
         if (items.isEmpty)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
+            padding: EdgeInsets.symmetric(vertical: 24),
             child: Text(
               'No tienes rutinas para hoy.',
               textAlign: TextAlign.center,
             ),
-          )
-        else ...[
-          Card(
-            child: ListTile(
-              title: Text(
-                next == null
-                    ? '¡Listo por hoy!'
-                    : 'Sigue: ${next.routine.name}',
-              ),
-              subtitle: Text(
-                '${count(BoardColumn.done)} de ${items.length} hechas',
-              ),
-              onTap: next == null ? null : () => _open(next),
+          ),
+        for (final item in visible)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: RoutineCard(
+              item: item,
+              onOpen: () => _open(item),
+              onMinimum: () => ref
+                  .read(routineRepositoryProvider)
+                  .setStatus(item.log.id, RoutineStatus.minimum),
             ),
           ),
-          const SizedBox(height: 8),
-          SegmentedButton<BoardColumn>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: BoardColumn.todo,
-                label: Text('Por hacer (${count(BoardColumn.todo)})'),
-              ),
-              ButtonSegment(
-                value: BoardColumn.inProgress,
-                label: Text('En curso (${count(BoardColumn.inProgress)})'),
-              ),
-              ButtonSegment(
-                value: BoardColumn.done,
-                label: Text('Hecho (${count(BoardColumn.done)})'),
-              ),
-            ],
-            selected: {_column},
-            onSelectionChanged: (value) =>
-                setState(() => _column = value.first),
-          ),
-          const SizedBox(height: 8),
-          for (final item in visible)
-            Card(
-              child: ListTile(
-                title: Text(item.routine.name),
-                subtitle: Text(_details(item)),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _open(item),
-              ),
-            ),
-        ],
         TextButton(
           onPressed: () => context.push('/routines'),
           child: const Text('Ver todas mis rutinas'),
@@ -130,14 +122,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       orElse: () => pending.first,
     );
   }
-
-  String _details(TodayRoutine item) => [
-        ?item.routine.time,
-        'Prioridad ${priorityLabels[item.routine.priority]!.toLowerCase()}',
-        if (item.subtasks.isNotEmpty)
-          '${item.completedSubtasks}/${item.subtasks.length}',
-        if (item.status == RoutineStatus.minimum) 'Versión mínima',
-      ].join(' · ');
 
   void _open(TodayRoutine item) => context.push('/today/${item.routine.id}');
 }

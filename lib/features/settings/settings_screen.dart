@@ -10,6 +10,7 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Ajustes')),
       body: const PlaceholderView(
+        title: 'Configuración',
         icon: Icons.settings,
         message: 'Aquí configurarás la app.',
       ),
