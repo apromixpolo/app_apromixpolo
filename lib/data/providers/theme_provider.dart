@@ -1,3 +1,4 @@
+import 'package:app_apromixpolo/data/database/app_database.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
