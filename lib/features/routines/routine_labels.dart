@@ -27,3 +27,21 @@ String spanishDate(DateTime date) {
   ];
   return '${days[date.weekday - 1]} · ${date.day} de ${months[date.month - 1]}';
 }
+
+/// 'Hoy', 'Ayer' or, for example, 'Lun 30 nov'.
+String relativeDate(DateTime date, DateTime now) {
+  const days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  const months = [
+    'ene', 'feb', 'mar', 'abr', 'may', 'jun',
+    'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+  ];
+  final today = DateTime(now.year, now.month, now.day);
+  final difference = today.difference(DateTime(date.year, date.month, date.day));
+  if (difference.inDays == 0) return 'Hoy';
+  if (difference.inDays == 1) return 'Ayer';
+  return '${days[date.weekday - 1]} ${date.day} ${months[date.month - 1]}';
+}
+
+/// For example: '3 h 40 min' or '45 min'.
+String formatMinutes(int minutes) =>
+    minutes < 60 ? '$minutes min' : '${minutes ~/ 60} h ${minutes % 60} min';

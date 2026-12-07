@@ -67,6 +67,30 @@ class FocusRepository {
       .watch()
       .asyncMap((_) => getDay(day));
 
+  /// Finished sessions from [start] onwards, newest first.
+  Future<List<FocusRecord>> getFrom(DateTime start) async {
+    final sessions = await (_db.select(_db.focusSession)
+          ..where(
+            (s) =>
+                s.startedAt.isBiggerOrEqualValue(dateKey(start)) &
+                s.status.equals(FocusStatus.inProgress.value).not(),
+          )
+          ..orderBy([(s) => OrderingTerm.desc(s.startedAt)]))
+        .get();
+    return [for (final s in sessions) await _record(s)];
+  }
+
+  Future<FocusRecord> _record(FocusSessionData session) async {
+    String? name;
+    if (session.routineId != null) {
+      name = (await (_db.select(_db.routine)
+                ..where((r) => r.id.equals(session.routineId!)))
+              .getSingle())
+          .name;
+    }
+    return FocusRecord(session, name);
+  }
+
   Future<List<FocusRecord>> getDay(DateTime day) async {
     final sessions = await (_db.select(_db.focusSession)
           ..where(
@@ -76,17 +100,6 @@ class FocusRepository {
           )
           ..orderBy([(s) => OrderingTerm.desc(s.startedAt)]))
         .get();
-    final records = <FocusRecord>[];
-    for (final session in sessions) {
-      String? name;
-      if (session.routineId != null) {
-        name = (await (_db.select(_db.routine)
-                  ..where((r) => r.id.equals(session.routineId!)))
-                .getSingle())
-            .name;
-      }
-      records.add(FocusRecord(session, name));
-    }
-    return records;
+    return [for (final s in sessions) await _record(s)];
   }
 }
