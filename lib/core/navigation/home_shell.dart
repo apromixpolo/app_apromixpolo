@@ -1,20 +1,41 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/providers/theme_provider.dart';
+
 /// Top bar and bottom navigation shared by the four main sections.
-class HomeShell extends StatelessWidget {
+class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
-  static const _titles = ['Hoy', 'Concentración', 'Progreso', 'Uso'];
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_titles[shell.currentIndex]),
+        title: Row(
+          spacing: 10,
+          children: [
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: scheme.primaryContainer,
+              child: Icon(Icons.wb_twilight, color: scheme.onPrimaryContainer),
+            ),
+            const Text(
+              'apromixpolo',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
         actions: [
+          IconButton(
+            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+            tooltip: 'Cambiar tema',
+            onPressed: () => ref.read(setDarkThemeProvider)(!isDark),
+          ),
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: 'Ajustes',

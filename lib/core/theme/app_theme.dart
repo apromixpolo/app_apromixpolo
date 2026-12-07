@@ -8,6 +8,33 @@ abstract final class AppTheme {
   static ThemeData _build(ColorScheme scheme) => ThemeData(
         colorScheme: scheme,
         scaffoldBackgroundColor: scheme.surface,
+        // Falls back to the system font until the font files are added.
+        fontFamily: 'AfacadFlux',
+        appBarTheme: AppBarTheme(
+          backgroundColor: scheme.surface,
+          scrolledUnderElevation: 0,
+        ),
+        cardTheme: CardThemeData(
+          margin: EdgeInsets.zero,
+          elevation: 0,
+          color: scheme.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: scheme.surfaceContainer,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: scheme.outlineVariant),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: scheme.outlineVariant),
+          ),
+        ),
       );
 
   static const _light = ColorScheme(

@@ -28,6 +28,7 @@ CREATE TABLE routine_log (
   status                    TEXT    NOT NULL DEFAULT 'pending'
             CHECK (status IN ('pending','done','minimum','missed')),
   emotion   TEXT,
+  note      TEXT,
   UNIQUE (routine_id, date)
 );
 

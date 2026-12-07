@@ -2,6 +2,8 @@
 
 | Decisión | Motivo |
 |---|---|
+| Nota breve opcional por rutina y día (`routine_log.note`) | Está en el diseño aprobado |
+| "Completar rutina" solo sin subtareas | Con subtareas se cumple al marcarlas |
 | Flutter, Android primero | Prioridad actual |
 | SQLite con Drift | Datos relacionados y consultas para gráficas |
 | MVVM con repositorios | Separar pantallas y reglas, y poder probarlas |

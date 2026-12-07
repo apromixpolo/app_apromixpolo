@@ -1,16 +1,18 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'data/providers/theme_provider.dart';
 
-class ApromixpoloApp extends StatefulWidget {
+class ApromixpoloApp extends ConsumerStatefulWidget {
   const ApromixpoloApp({super.key});
 
   @override
-  State<ApromixpoloApp> createState() => _ApromixpoloAppState();
+  ConsumerState<ApromixpoloApp> createState() => _ApromixpoloAppState();
 }
 
-class _ApromixpoloAppState extends State<ApromixpoloApp> {
+class _ApromixpoloAppState extends ConsumerState<ApromixpoloApp> {
   final _router = createRouter();
 
   @override
@@ -26,8 +28,9 @@ class _ApromixpoloAppState extends State<ApromixpoloApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      // Follows the phone until the theme can be chosen in Settings.
-      themeMode: ThemeMode.system,
+      themeMode: (ref.watch(isDarkThemeProvider).value ?? true)
+          ? ThemeMode.dark
+          : ThemeMode.light,
       routerConfig: _router,
     );
   }

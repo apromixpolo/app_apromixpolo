@@ -58,6 +58,13 @@ void main() {
     expect(item.status, RoutineStatus.missed);
   });
 
+  test('a pending routine deleted today still counts today', () async {
+    await create();
+    final item = (await repository.getDay(monday)).single;
+    await repository.deactivate(item.routine.id, monday);
+    expect(await repository.getDay(monday), hasLength(1));
+  });
+
   test('deleting a routine keeps its history', () async {
     await create();
     final item = (await repository.getDay(monday)).single;

@@ -954,8 +954,24 @@ class RoutineLog extends Table with TableInfo<RoutineLog, RoutineLogData> {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, routineId, date, status, emotion];
+  List<GeneratedColumn> get $columns => [
+    id,
+    routineId,
+    date,
+    status,
+    emotion,
+    note,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -999,6 +1015,12 @@ class RoutineLog extends Table with TableInfo<RoutineLog, RoutineLogData> {
         emotion.isAcceptableOrUnknown(data['emotion']!, _emotionMeta),
       );
     }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -1032,6 +1054,10 @@ class RoutineLog extends Table with TableInfo<RoutineLog, RoutineLogData> {
         DriftSqlType.string,
         data['${effectivePrefix}emotion'],
       ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
     );
   }
 
@@ -1052,12 +1078,14 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
   final String date;
   final String status;
   final String? emotion;
+  final String? note;
   const RoutineLogData({
     required this.id,
     required this.routineId,
     required this.date,
     required this.status,
     this.emotion,
+    this.note,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1068,6 +1096,9 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || emotion != null) {
       map['emotion'] = Variable<String>(emotion);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
     }
     return map;
   }
@@ -1081,6 +1112,7 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
       emotion: emotion == null && nullToAbsent
           ? const Value.absent()
           : Value(emotion),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
 
@@ -1095,6 +1127,7 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
       date: serializer.fromJson<String>(json['date']),
       status: serializer.fromJson<String>(json['status']),
       emotion: serializer.fromJson<String?>(json['emotion']),
+      note: serializer.fromJson<String?>(json['note']),
     );
   }
   @override
@@ -1106,6 +1139,7 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
       'date': serializer.toJson<String>(date),
       'status': serializer.toJson<String>(status),
       'emotion': serializer.toJson<String?>(emotion),
+      'note': serializer.toJson<String?>(note),
     };
   }
 
@@ -1115,12 +1149,14 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
     String? date,
     String? status,
     Value<String?> emotion = const Value.absent(),
+    Value<String?> note = const Value.absent(),
   }) => RoutineLogData(
     id: id ?? this.id,
     routineId: routineId ?? this.routineId,
     date: date ?? this.date,
     status: status ?? this.status,
     emotion: emotion.present ? emotion.value : this.emotion,
+    note: note.present ? note.value : this.note,
   );
   RoutineLogData copyWithCompanion(RoutineLogCompanion data) {
     return RoutineLogData(
@@ -1129,6 +1165,7 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
       date: data.date.present ? data.date.value : this.date,
       status: data.status.present ? data.status.value : this.status,
       emotion: data.emotion.present ? data.emotion.value : this.emotion,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -1139,13 +1176,14 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
           ..write('routineId: $routineId, ')
           ..write('date: $date, ')
           ..write('status: $status, ')
-          ..write('emotion: $emotion')
+          ..write('emotion: $emotion, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, routineId, date, status, emotion);
+  int get hashCode => Object.hash(id, routineId, date, status, emotion, note);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1154,7 +1192,8 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
           other.routineId == this.routineId &&
           other.date == this.date &&
           other.status == this.status &&
-          other.emotion == this.emotion);
+          other.emotion == this.emotion &&
+          other.note == this.note);
 }
 
 class RoutineLogCompanion extends UpdateCompanion<RoutineLogData> {
@@ -1163,12 +1202,14 @@ class RoutineLogCompanion extends UpdateCompanion<RoutineLogData> {
   final Value<String> date;
   final Value<String> status;
   final Value<String?> emotion;
+  final Value<String?> note;
   const RoutineLogCompanion({
     this.id = const Value.absent(),
     this.routineId = const Value.absent(),
     this.date = const Value.absent(),
     this.status = const Value.absent(),
     this.emotion = const Value.absent(),
+    this.note = const Value.absent(),
   });
   RoutineLogCompanion.insert({
     this.id = const Value.absent(),
@@ -1176,6 +1217,7 @@ class RoutineLogCompanion extends UpdateCompanion<RoutineLogData> {
     required String date,
     this.status = const Value.absent(),
     this.emotion = const Value.absent(),
+    this.note = const Value.absent(),
   }) : routineId = Value(routineId),
        date = Value(date);
   static Insertable<RoutineLogData> custom({
@@ -1184,6 +1226,7 @@ class RoutineLogCompanion extends UpdateCompanion<RoutineLogData> {
     Expression<String>? date,
     Expression<String>? status,
     Expression<String>? emotion,
+    Expression<String>? note,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1191,6 +1234,7 @@ class RoutineLogCompanion extends UpdateCompanion<RoutineLogData> {
       if (date != null) 'date': date,
       if (status != null) 'status': status,
       if (emotion != null) 'emotion': emotion,
+      if (note != null) 'note': note,
     });
   }
 
@@ -1200,6 +1244,7 @@ class RoutineLogCompanion extends UpdateCompanion<RoutineLogData> {
     Value<String>? date,
     Value<String>? status,
     Value<String?>? emotion,
+    Value<String?>? note,
   }) {
     return RoutineLogCompanion(
       id: id ?? this.id,
@@ -1207,6 +1252,7 @@ class RoutineLogCompanion extends UpdateCompanion<RoutineLogData> {
       date: date ?? this.date,
       status: status ?? this.status,
       emotion: emotion ?? this.emotion,
+      note: note ?? this.note,
     );
   }
 
@@ -1228,6 +1274,9 @@ class RoutineLogCompanion extends UpdateCompanion<RoutineLogData> {
     if (emotion.present) {
       map['emotion'] = Variable<String>(emotion.value);
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     return map;
   }
 
@@ -1238,7 +1287,8 @@ class RoutineLogCompanion extends UpdateCompanion<RoutineLogData> {
           ..write('routineId: $routineId, ')
           ..write('date: $date, ')
           ..write('status: $status, ')
-          ..write('emotion: $emotion')
+          ..write('emotion: $emotion, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
@@ -5820,6 +5870,7 @@ typedef $RoutineLogCreateCompanionBuilder = RoutineLogCompanion Function({
   required String date,
   Value<String> status,
   Value<String?> emotion,
+  Value<String?> note,
 });
 typedef $RoutineLogUpdateCompanionBuilder = RoutineLogCompanion Function({
   Value<int> id,
@@ -5827,6 +5878,7 @@ typedef $RoutineLogUpdateCompanionBuilder = RoutineLogCompanion Function({
   Value<String> date,
   Value<String> status,
   Value<String?> emotion,
+  Value<String?> note,
 });
 
 final class $RoutineLogReferences
@@ -5918,6 +5970,11 @@ class $RoutineLogFilterComposer extends Composer<_$AppDatabase, RoutineLog> {
 
   ColumnFilters<String> get emotion => $composableBuilder(
     column: $table.emotion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6023,6 +6080,11 @@ class $RoutineLogOrderingComposer extends Composer<_$AppDatabase, RoutineLog> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $RoutineOrderingComposer get routineId {
     final $RoutineOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6067,6 +6129,9 @@ class $RoutineLogAnnotationComposer
 
   GeneratedColumn<String> get emotion =>
       $composableBuilder(column: $table.emotion, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 
   $RoutineAnnotationComposer get routineId {
     final $RoutineAnnotationComposer composer = $composerBuilder(
@@ -6179,12 +6244,14 @@ class $RoutineLogTableManager
                 Value<String> date = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> emotion = const Value.absent(),
+                Value<String?> note = const Value.absent(),
               }) => RoutineLogCompanion(
                 id: id,
                 routineId: routineId,
                 date: date,
                 status: status,
                 emotion: emotion,
+                note: note,
               ),
           createCompanionCallback:
               ({
@@ -6193,12 +6260,14 @@ class $RoutineLogTableManager
                 required String date,
                 Value<String> status = const Value.absent(),
                 Value<String?> emotion = const Value.absent(),
+                Value<String?> note = const Value.absent(),
               }) => RoutineLogCompanion.insert(
                 id: id,
                 routineId: routineId,
                 date: date,
                 status: status,
                 emotion: emotion,
+                note: note,
               ),
           withReferenceMapper: (p0) => p0
               .map(

@@ -8,6 +8,7 @@ class UsageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const PlaceholderView(
+      title: 'Uso',
       icon: Icons.hourglass_bottom,
       message: 'Aquí verás tu tiempo de uso.',
     );

@@ -8,6 +8,7 @@ class FocusScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const PlaceholderView(
+      title: 'Concentración',
       icon: Icons.center_focus_strong,
       message: 'Aquí podrás concentrarte.',
     );

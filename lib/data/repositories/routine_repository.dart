@@ -174,14 +174,9 @@ class RoutineRepository {
               ))
             .getSingleOrNull();
 
-        if (!scheduled) {
-          if (log != null && log.status == RoutineStatus.pending.name) {
-            await (_db.delete(_db.routineLog)
-                  ..where((l) => l.id.equals(log!.id)))
-                .go();
-          }
-          continue;
-        }
+        // A log already created today stays, even if the routine was edited
+        // or deleted: those changes apply from tomorrow.
+        if (!scheduled && log == null) continue;
 
         log ??= await _db.into(_db.routineLog).insertReturning(
               RoutineLogCompanion.insert(routineId: routine.id, date: today),
@@ -265,6 +260,13 @@ class RoutineRepository {
   Future<void> setStatus(int logId, RoutineStatus status) =>
       (_db.update(_db.routineLog)..where((l) => l.id.equals(logId)))
           .write(RoutineLogCompanion(status: Value(status.name)));
+
+  Future<void> setNote(int logId, String note) =>
+      (_db.update(_db.routineLog)..where((l) => l.id.equals(logId))).write(
+        RoutineLogCompanion(
+          note: Value(note.trim().isEmpty ? null : note),
+        ),
+      );
 
   Future<void> setEmotion(int logId, String? emotion) =>
       (_db.update(_db.routineLog)..where((l) => l.id.equals(logId)))
