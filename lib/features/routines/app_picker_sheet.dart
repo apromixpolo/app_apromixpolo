@@ -8,12 +8,11 @@ Future<List<InstalledApp>?> showAppPicker(
   BuildContext context, {
   required String title,
   required List<InstalledApp> apps,
-}) =>
-    showModalBottomSheet<List<InstalledApp>>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => _AppPicker(title: title, apps: apps),
-    );
+}) => showModalBottomSheet<List<InstalledApp>>(
+  context: context,
+  isScrollControlled: true,
+  builder: (context) => _AppPicker(title: title, apps: apps),
+);
 
 class _AppPicker extends StatefulWidget {
   const _AppPicker({required this.title, required this.apps});
@@ -59,10 +58,9 @@ class _AppPickerState extends State<_AppPicker> {
                         onPressed: _selected.isEmpty
                             ? null
                             : () => Navigator.pop(context, [
-                                  for (final app in widget.apps)
-                                    if (_selected.contains(app.packageName))
-                                      app,
-                                ]),
+                                for (final app in widget.apps)
+                                  if (_selected.contains(app.packageName)) app,
+                              ]),
                         child: Text(
                           _selected.isEmpty
                               ? 'Agregar'

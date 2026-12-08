@@ -14,7 +14,7 @@ import 'routine_labels.dart';
 
 class _SubtaskField {
   _SubtaskField({this.id, String name = ''})
-      : controller = TextEditingController(text: name);
+    : controller = TextEditingController(text: name);
 
   final int? id;
   final TextEditingController controller;
@@ -134,20 +134,18 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
       context: context,
       initialTime: parts == null
           ? TimeOfDay.now()
-          : TimeOfDay(
-              hour: int.parse(parts[0]),
-              minute: int.parse(parts[1]),
-            ),
+          : TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
     );
     if (picked == null || !mounted) return;
     setState(
-      () => _time = '${picked.hour.toString().padLeft(2, '0')}:'
+      () => _time =
+          '${picked.hour.toString().padLeft(2, '0')}:'
           '${picked.minute.toString().padLeft(2, '0')}',
     );
   }
 
-  void _showMessage(String text) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(text)));
+  void _showMessage(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
   String? _optional(TextEditingController controller) {
     final text = controller.text.trim();
@@ -162,7 +160,9 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
     }
 
     setState(() => _saving = true);
-    await ref.read(routineRepositoryProvider).save(
+    await ref
+        .read(routineRepositoryProvider)
+        .save(
           RoutineDraft(
             id: widget.routineId,
             name: _name.text.trim(),
