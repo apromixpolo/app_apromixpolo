@@ -86,6 +86,11 @@ class FocusTimer extends Notifier<FocusTimerState> {
     }
     _endsAt = now.add(state.remaining);
     state = state.copyWith(running: true, sessionId: sessionId);
+    if (state.mode.isRecorded) {
+      await ref
+          .read(focusBlockerProvider)
+          .start(routineId: state.routineId, endsAt: _endsAt!);
+    }
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
@@ -93,6 +98,7 @@ class FocusTimer extends Notifier<FocusTimerState> {
   void pause() {
     if (!state.running) return;
     _ticker?.cancel();
+    ref.read(focusBlockerProvider).stop();
     state = state.copyWith(running: false, remaining: _left());
   }
 
@@ -108,6 +114,7 @@ class FocusTimer extends Notifier<FocusTimerState> {
       return;
     }
     _ticker?.cancel();
+    ref.read(focusBlockerProvider).stop();
     await _save(FocusStatus.completed, state.mode.minutes);
     state = state.copyWith(
       remaining: Duration.zero,
@@ -119,6 +126,7 @@ class FocusTimer extends Notifier<FocusTimerState> {
   /// Leaves before the end. Recorded as interrupted, without penalty.
   Future<void> exit() async {
     _ticker?.cancel();
+    ref.read(focusBlockerProvider).stop();
     final remaining = state.running ? _left() : state.remaining;
     await _save(
       FocusStatus.interrupted,
@@ -130,6 +138,7 @@ class FocusTimer extends Notifier<FocusTimerState> {
   /// Back to a new countdown of the same mode.
   void reset() {
     _ticker?.cancel();
+    ref.read(focusBlockerProvider).stop();
     state = FocusTimerState.idle(state.mode, routineId: state.routineId);
   }
 

@@ -24,3 +24,7 @@
 | Iconos de las apps: por ahora la inicial del nombre | Leer los iconos requiere más código de Android |
 | En una rutina solo se guardan las apps que ayudan, las que distraen fuera de la lista negra y las excepciones | Las de la lista negra distraen en todas las rutinas sin repetirse; así agregar una app se aplica también a las rutinas existentes |
 | La lista de apps sale de las que tienen icono de lanzador en el teléfono | Permite elegir apps que aún no has usado |
+| El bloqueo suave pausa las apps solo durante la sesión de concentración, con una pantalla que permite continuar | Regla aprobada; funciona con un servicio en primer plano |
+| En una sesión libre se pausa la lista negra completa | Elegir las apps al empezar queda pendiente |
+| Al pausar o salir de la sesión se quita el bloqueo | Pausar es un descanso |
+| Una rutina "en curso" fuera de la sesión de concentración no bloquea apps | Fuera de lo aprobado en las reglas |

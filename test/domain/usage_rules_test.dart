@@ -36,4 +36,18 @@ void main() {
     expect(totals.total, 55);
     expect(totals.distracts, 20);
   });
+
+  test('blocks the blacklist except exceptions, plus extra distractions', () {
+    expect(
+      blockedPackages(
+        blacklist: ['instagram', 'youtube', 'tiktok'],
+        links: {
+          'youtube': 'exception',
+          'reddit': 'distracts',
+          'kindle': 'helps',
+        },
+      ),
+      {'instagram', 'tiktok', 'reddit'},
+    );
+  });
 }

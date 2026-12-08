@@ -19,3 +19,9 @@ final todayRoutinesProvider = StreamProvider<List<TodayRoutine>>((ref) async* {
 final activeRoutinesProvider = StreamProvider<List<RoutineData>>(
   (ref) => ref.watch(routineRepositoryProvider).watchActiveRoutines(),
 );
+
+/// Apps paused for a routine (null: free session).
+final blockedAppsProvider =
+    StreamProvider.family<List<BlockedApp>, int?>((ref, routineId) {
+  return ref.watch(routineRepositoryProvider).watchBlockedApps(routineId);
+});

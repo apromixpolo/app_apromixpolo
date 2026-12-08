@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/routine_rules.dart';
+import '../../domain/usage_rules.dart';
 import '../database/app_database.dart';
 import '../database/app_database_extensions.dart';
 
@@ -16,6 +17,13 @@ class SubtaskDraft {
 ///
 /// Blacklisted apps distract in every routine without being stored; only
 /// their exceptions are.
+class BlockedApp {
+  const BlockedApp(this.packageName, this.name);
+
+  final String packageName;
+  final String name;
+}
+
 class AppLinkDraft {
   const AppLinkDraft({
     required this.packageName,
@@ -122,6 +130,29 @@ class RoutineRepository {
     }
     return result;
   }
+
+  /// Apps paused during a focus session. A null routine is a free session.
+  Future<List<BlockedApp>> blockedApps(int? routineId) async {
+    final blacklist = await blacklistedApps();
+    final links = routineId == null
+        ? const <({AppData app, String classification})>[]
+        : await getAppLinks(routineId);
+    final names = {
+      for (final a in blacklist) a.packageName: a.name,
+      for (final l in links) l.app.packageName: l.app.name,
+    };
+    final packages = blockedPackages(
+      blacklist: blacklist.map((a) => a.packageName),
+      links: {for (final l in links) l.app.packageName: l.classification},
+    );
+    return [for (final p in packages) BlockedApp(p, names[p]!)]
+      ..sort((a, b) => a.name.compareTo(b.name));
+  }
+
+  Stream<List<BlockedApp>> watchBlockedApps(int? routineId) => _db
+      .customSelect('SELECT 1', readsFrom: {_db.app, _db.routineApp})
+      .watch()
+      .asyncMap((_) => blockedApps(routineId));
 
   Future<List<AppData>> blacklistedApps() =>
       (_db.select(_db.app)

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/section_card.dart';
 import '../../data/providers/focus_providers.dart';
 import '../../data/providers/routine_providers.dart';
+import '../../data/providers/usage_providers.dart';
 import '../../data/repositories/focus_repository.dart';
 import '../../data/repositories/routine_repository.dart';
 import '../../domain/focus_rules.dart';
@@ -34,6 +35,7 @@ class FocusScreen extends ConsumerWidget {
     final completedToday = records
         .where((r) => r.status == FocusStatus.completed)
         .length;
+    final blocked = ref.watch(blockedAppsProvider(timer.routineId)).value ?? [];
     final controller = ref.read(focusTimerProvider.notifier);
     final selectedName = routines
         .where((r) => r.id == timer.routineId)
@@ -140,8 +142,9 @@ class FocusScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: FilledButton.icon(
-                      onPressed:
-                          timer.running ? controller.pause : controller.start,
+                      onPressed: timer.running
+                          ? controller.pause
+                          : () => _start(context, ref),
                       icon: Icon(
                         timer.running ? Icons.pause : Icons.play_arrow,
                       ),
@@ -166,17 +169,38 @@ class FocusScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
-        // The blacklist is built in a later phase.
-        const SectionCard(
+        SectionCard(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
             children: [
-              Text('Apps limitadas ahora'),
-              Text(
-                'Aún no has elegido apps. Podrás hacerlo con la lista negra '
-                'en Ajustes.',
+              Row(
+                children: [
+                  const Expanded(child: Text('Apps limitadas ahora')),
+                  if (timer.mode != FocusMode.rest)
+                    Text('${blocked.length} en pausa'),
+                ],
               ),
+              if (timer.mode == FocusMode.rest)
+                const Text('Durante el descanso no se pausa ninguna app.')
+              else if (blocked.isEmpty)
+                const Text(
+                  'Aún no hay apps. Agrégalas a la lista negra desde Uso o '
+                  'a tu rutina.',
+                )
+              else ...[
+                const Text(
+                  'Si abres una durante la sesión verás una pausa. '
+                  'Podrás continuar si de verdad lo necesitas.',
+                ),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final app in blocked)
+                      Tag(icon: Icons.block, label: app.name),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -199,6 +223,53 @@ class FocusScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// Pausing apps needs two Android permissions. Without them the session
+  /// still works, only without the pause screen.
+  Future<void> _start(BuildContext context, WidgetRef ref) async {
+    final timer = ref.read(focusTimerProvider);
+    if (!timer.active && timer.mode.isRecorded) {
+      final blocked =
+          await ref.read(routineRepositoryProvider).blockedApps(timer.routineId);
+      if (blocked.isNotEmpty) {
+        final service = ref.read(usageServiceProvider);
+        final usage = await service.hasAccess();
+        final overlay = await service.hasOverlayPermission();
+        if ((!usage || !overlay) && context.mounted) {
+          final configure = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('¿Activar la pausa de apps?'),
+              content: Text(
+                'Para pausar las apps que te distraen necesito: '
+                '${[
+                  if (!usage) 'acceso a datos de uso',
+                  if (!overlay) 'mostrar sobre otras apps',
+                ].join(' y ')}. '
+                'Primero te llevo a ajustes; luego vuelve y pulsa Iniciar.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Empezar sin pausa'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Configurar'),
+                ),
+              ],
+            ),
+          );
+          if (configure == null) return;
+          if (configure) {
+            await (usage ? service.openOverlaySettings : service.openSettings)();
+            return;
+          }
+        }
+      }
+    }
+    await ref.read(focusTimerProvider.notifier).start();
   }
 
   Future<void> _confirmExit(BuildContext context, WidgetRef ref) async {

@@ -51,6 +51,32 @@ class UsageService {
     }
   }
 
+  Future<bool> hasOverlayPermission() async {
+    try {
+      return await _channel.invokeMethod<bool>('hasOverlayPermission') ??
+          false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  Future<void> openOverlaySettings() =>
+      _channel.invokeMethod<void>('openOverlaySettings');
+
+  /// Pauses [packages] until [endsAt].
+  Future<void> startBlocking({
+    required List<String> packages,
+    required String label,
+    required DateTime endsAt,
+  }) =>
+      _channel.invokeMethod<void>('startBlocking', {
+        'packages': packages,
+        'label': label,
+        'endsAt': endsAt.millisecondsSinceEpoch,
+      });
+
+  Future<void> stopBlocking() => _channel.invokeMethod<void>('stopBlocking');
+
   Future<void> openSettings() =>
       _channel.invokeMethod<void>('openUsageSettings');
 
