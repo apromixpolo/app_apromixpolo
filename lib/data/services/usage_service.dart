@@ -1,0 +1,56 @@
+import 'package:flutter/services.dart';
+
+class UsageSample {
+  const UsageSample({
+    required this.packageName,
+    required this.name,
+    required this.minutes,
+  });
+
+  final String packageName;
+  final String name;
+  final int minutes;
+}
+
+/// Reads app usage from Android. See UsageReader.kt.
+class UsageService {
+  const UsageService();
+
+  static const _channel = MethodChannel('apromixpolo/usage');
+
+  Future<bool> hasAccess() async {
+    try {
+      return await _channel.invokeMethod<bool>('hasUsageAccess') ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  Future<void> openSettings() =>
+      _channel.invokeMethod<void>('openUsageSettings');
+
+  /// Usage during one calendar day (until now, for today).
+  Future<List<UsageSample>> usageForDay(DateTime day, DateTime now) async {
+    final start = DateTime(day.year, day.month, day.day);
+    var end = DateTime(day.year, day.month, day.day + 1);
+    if (end.isAfter(now)) end = now;
+    if (!end.isAfter(start)) return [];
+
+    final rows = await _channel.invokeListMethod<Map<Object?, Object?>>(
+          'usage',
+          {
+            'start': start.millisecondsSinceEpoch,
+            'end': end.millisecondsSinceEpoch,
+          },
+        ) ??
+        [];
+    return [
+      for (final row in rows)
+        UsageSample(
+          packageName: row['packageName'] as String,
+          name: row['name'] as String,
+          minutes: row['minutes'] as int,
+        ),
+    ];
+  }
+}

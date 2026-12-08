@@ -10,3 +10,15 @@
 | Código en inglés, app en español | Convención del proyecto |
 | Bloqueo suave | Respeta la autonomía y es más sencillo en Android |
 | Sin límites por app en la primera versión | Simplicidad |
+| Concentración sin notificación ni servicio en segundo plano por ahora | La cuenta se calcula con la hora de fin y se corrige al volver a la app |
+| Los descansos no se registran; solo el tiempo de enfoque | Los registros miden concentración |
+| Una sesión abierta al cerrar la app se guarda como interrumpida con 0 min | No se puede saber cuánto duró |
+| La racha se calcula desde `routine_log` por ahora | La tabla `day` y la recuperación con reto llegan en el paso 4 |
+| Constancia mensual = últimos 30 días | Evita que el 1 de cada mes empiece en 0 |
+| Tendencia = diferencia en puntos entre la primera y la última de las últimas 4 semanas | Coincide con el diseño (71% a 92% = +21%) |
+| Línea de tiempo sin hora | No se guarda la hora en que se cumple una rutina |
+| Anuncio "Patrocinado" fuera por ahora | Los anuncios van en el paso 7 |
+| Uso: se copian los últimos 7 días de Android a `daily_usage` cada vez que se abre la pantalla | Android solo guarda unos días de detalle; así queda historial |
+| Una app es "distrae" si está en la lista negra o lo es en alguna rutina; "ayuda" si ayuda en alguna rutina; si no, "otra" | Resumen diario sin contexto de rutina |
+| Desde Uso se puede agregar una app a la lista negra; quitarla espera al reto de 15 min | Agregar es libre según las reglas |
+| Iconos de las apps: por ahora la inicial del nombre | Leer los iconos requiere más código de Android |
