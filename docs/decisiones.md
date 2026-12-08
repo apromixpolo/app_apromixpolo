@@ -18,3 +18,7 @@
 | Tendencia = diferencia en puntos entre la primera y la última de las últimas 4 semanas | Coincide con el diseño (71% a 92% = +21%) |
 | Línea de tiempo sin hora | No se guarda la hora en que se cumple una rutina |
 | Anuncio "Patrocinado" fuera por ahora | Los anuncios van en el paso 7 |
+| Uso: se copian los últimos 7 días de Android a `daily_usage` cada vez que se abre la pantalla | Android solo guarda unos días de detalle; así queda historial |
+| Una app es "distrae" si está en la lista negra o lo es en alguna rutina; "ayuda" si ayuda en alguna rutina; si no, "otra" | Resumen diario sin contexto de rutina |
+| Desde Uso se puede agregar una app a la lista negra; quitarla espera al reto de 15 min | Agregar es libre según las reglas |
+| Iconos de las apps: por ahora la inicial del nombre | Leer los iconos requiere más código de Android |
