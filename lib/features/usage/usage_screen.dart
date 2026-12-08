@@ -503,7 +503,7 @@ class _AppTile extends StatelessWidget {
             children: [
               CircleAvatar(
                 backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                child: Text(usage.app.name.characters.first.toUpperCase()),
+                child: Text(usage.app.name.isEmpty ? '?' : usage.app.name[0].toUpperCase()),
               ),
               Expanded(
                 child: Column(
