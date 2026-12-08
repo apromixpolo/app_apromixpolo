@@ -73,8 +73,12 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
       title: helps ? 'Apps que ayudan' : 'Apps que distraen',
       apps: installed.where((a) => !taken.contains(a.packageName)).toList(),
     );
-    if (picked == null) return;
-    setState(() => (helps ? _helps : _distracts)[picked.packageName] = picked);
+    if (picked == null || picked.isEmpty) return;
+    setState(() {
+      for (final app in picked) {
+        (helps ? _helps : _distracts)[app.packageName] = app;
+      }
+    });
   }
 
   Future<void> _load(int id) async {
