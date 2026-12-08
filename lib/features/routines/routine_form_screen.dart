@@ -3,9 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/section_card.dart';
+import '../../data/database/app_database.dart';
 import '../../data/providers/routine_providers.dart';
+import '../../data/providers/usage_providers.dart';
 import '../../data/repositories/routine_repository.dart';
+import '../../data/services/usage_service.dart';
 import '../../domain/routine_rules.dart';
+import 'app_picker_sheet.dart';
 import 'routine_labels.dart';
 
 class _SubtaskField {
@@ -38,11 +42,39 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
   bool _autoStart = false;
   bool _loading = false;
   bool _saving = false;
+  final Map<String, InstalledApp> _helps = {};
+  final Map<String, InstalledApp> _distracts = {};
+  final Set<String> _exceptions = {};
+  String? _askingException;
+  List<AppData> _blacklist = [];
 
   @override
   void initState() {
     super.initState();
     if (widget.routineId != null) _load(widget.routineId!);
+    _loadBlacklist();
+  }
+
+  Future<void> _loadBlacklist() async {
+    final apps = await ref.read(routineRepositoryProvider).blacklistedApps();
+    if (mounted) setState(() => _blacklist = apps);
+  }
+
+  Future<void> _addApp({required bool helps}) async {
+    final installed = await ref.read(installedAppsProvider.future);
+    if (!mounted) return;
+    final taken = {
+      ..._helps.keys,
+      ..._distracts.keys,
+      ..._blacklist.map((a) => a.packageName),
+    };
+    final picked = await showAppPicker(
+      context,
+      title: helps ? 'Apps que ayudan' : 'Apps que distraen',
+      apps: installed.where((a) => !taken.contains(a.packageName)).toList(),
+    );
+    if (picked == null) return;
+    setState(() => (helps ? _helps : _distracts)[picked.packageName] = picked);
   }
 
   Future<void> _load(int id) async {
@@ -50,6 +82,7 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
     final repository = ref.read(routineRepositoryProvider);
     final routine = await repository.getRoutine(id);
     final subtasks = await repository.getSubtasks(id);
+    final links = await repository.getAppLinks(id);
     if (!mounted) return;
     setState(() {
       _name.text = routine.name;
@@ -62,6 +95,20 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
       _subtasks.addAll(
         subtasks.map((s) => _SubtaskField(id: s.id, name: s.name)),
       );
+      for (final link in links) {
+        final app = InstalledApp(
+          packageName: link.app.packageName,
+          name: link.app.name,
+        );
+        switch (link.classification) {
+          case 'helps':
+            _helps[app.packageName] = app;
+          case 'distracts':
+            _distracts[app.packageName] = app;
+          default:
+            _exceptions.add(app.packageName);
+        }
+      }
       _loading = false;
     });
   }
@@ -127,6 +174,27 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
                   SubtaskDraft(
                     id: field.id,
                     name: field.controller.text.trim(),
+                  ),
+            ],
+            apps: [
+              for (final app in _helps.values)
+                AppLinkDraft(
+                  packageName: app.packageName,
+                  name: app.name,
+                  classification: 'helps',
+                ),
+              for (final app in _distracts.values)
+                AppLinkDraft(
+                  packageName: app.packageName,
+                  name: app.name,
+                  classification: 'distracts',
+                ),
+              for (final app in _blacklist)
+                if (_exceptions.contains(app.packageName))
+                  AppLinkDraft(
+                    packageName: app.packageName,
+                    name: app.name,
+                    classification: 'exception',
                   ),
             ],
           ),
@@ -348,10 +416,139 @@ class _RoutineFormScreenState extends ConsumerState<RoutineFormScreen> {
                           ),
                         ),
                       ),
+                    _appsSection(title),
                   ],
                 ),
               ),
             ),
+    );
+  }
+
+  Widget _appsSection(TextStyle? title) {
+    final blacklisted = [
+      for (final app in _blacklist)
+        if (!_exceptions.contains(app.packageName)) app,
+    ];
+    final asking = _blacklist
+        .where((a) => a.packageName == _askingException)
+        .firstOrNull;
+    return SectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Text('Apps vinculadas a esta rutina', style: title),
+          const Row(
+            spacing: 6,
+            children: [
+              Icon(Icons.thumb_up, size: 16),
+              Expanded(child: Text('Contribuyen a esta rutina')),
+            ],
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final app in _helps.values)
+                InputChip(
+                  avatar: const Icon(Icons.thumb_up, size: 16),
+                  label: Text('${app.name} · Ayuda'),
+                  deleteButtonTooltipMessage: 'Quitar',
+                  onDeleted: () =>
+                      setState(() => _helps.remove(app.packageName)),
+                ),
+              ActionChip(
+                avatar: const Icon(Icons.add, size: 16),
+                label: const Text('Añadir app'),
+                onPressed: () => _addApp(helps: true),
+              ),
+            ],
+          ),
+          const Divider(),
+          const Row(
+            spacing: 6,
+            children: [
+              Icon(Icons.block, size: 16),
+              Expanded(child: Text('Lista negra · marcadas como "distrae"')),
+            ],
+          ),
+          if (_blacklist.isEmpty)
+            const Text(
+              'Aún no tienes apps en la lista negra. Puedes agregarlas '
+              'desde Uso.',
+            ),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final app in blacklisted)
+                ActionChip(
+                  avatar: const Icon(Icons.block, size: 16),
+                  label: Text('${app.name} · Distrae'),
+                  onPressed: () =>
+                      setState(() => _askingException = app.packageName),
+                ),
+              for (final app in _blacklist)
+                if (_exceptions.contains(app.packageName))
+                  ActionChip(
+                    avatar: const Icon(Icons.check, size: 16),
+                    label: Text('${app.name} · Permitida'),
+                    onPressed: () =>
+                        setState(() => _exceptions.remove(app.packageName)),
+                  ),
+            ],
+          ),
+          if (asking != null)
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  Text(
+                    '¿Permitir una excepción para ${asking.name} en esta '
+                    'rutina?',
+                  ),
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () => setState(() {
+                            _exceptions.add(asking.packageName);
+                            _askingException = null;
+                          }),
+                          child: const Text('Permitir excepción'),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () =>
+                            setState(() => _askingException = null),
+                        child: const Text('Cancelar'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          const Divider(),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final app in _distracts.values)
+                InputChip(
+                  avatar: const Icon(Icons.block, size: 16),
+                  label: Text('${app.name} · Distrae'),
+                  deleteButtonTooltipMessage: 'Quitar',
+                  onDeleted: () =>
+                      setState(() => _distracts.remove(app.packageName)),
+                ),
+              ActionChip(
+                avatar: const Icon(Icons.add, size: 16),
+                label: const Text('Marcar otra app que distrae'),
+                onPressed: () => _addApp(helps: false),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

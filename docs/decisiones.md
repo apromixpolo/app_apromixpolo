@@ -22,3 +22,5 @@
 | Una app es "distrae" si está en la lista negra o lo es en alguna rutina; "ayuda" si ayuda en alguna rutina; si no, "otra" | Resumen diario sin contexto de rutina |
 | Desde Uso se puede agregar una app a la lista negra; quitarla espera al reto de 15 min | Agregar es libre según las reglas |
 | Iconos de las apps: por ahora la inicial del nombre | Leer los iconos requiere más código de Android |
+| En una rutina solo se guardan las apps que ayudan, las que distraen fuera de la lista negra y las excepciones | Las de la lista negra distraen en todas las rutinas sin repetirse; así agregar una app se aplica también a las rutinas existentes |
+| La lista de apps sale de las que tienen icono de lanzador en el teléfono | Permite elegir apps que aún no has usado |

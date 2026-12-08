@@ -45,3 +45,7 @@ final usageDataProvider =
 
 String mondayKeyOf(DateTime date) =>
     dateKey(DateTime(date.year, date.month, date.day - (date.weekday - 1)));
+
+final installedAppsProvider = FutureProvider<List<InstalledApp>>(
+  (ref) => ref.watch(usageServiceProvider).installedApps(),
+);

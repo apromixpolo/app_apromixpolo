@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../domain/routine_rules.dart';
 import '../database/app_database.dart';
+import '../database/app_database_extensions.dart';
 
 class SubtaskDraft {
   const SubtaskDraft({this.id, required this.name});
@@ -9,6 +10,22 @@ class SubtaskDraft {
   /// Null for a new subtask.
   final int? id;
   final String name;
+}
+
+/// An app linked to a routine: 'helps', 'distracts' or 'exception'.
+///
+/// Blacklisted apps distract in every routine without being stored; only
+/// their exceptions are.
+class AppLinkDraft {
+  const AppLinkDraft({
+    required this.packageName,
+    required this.name,
+    required this.classification,
+  });
+
+  final String packageName;
+  final String name;
+  final String classification;
 }
 
 class RoutineDraft {
@@ -22,6 +39,7 @@ class RoutineDraft {
     this.minimumVersion,
     this.autoStart = false,
     this.subtasks = const [],
+    this.apps = const [],
   });
 
   final int? id;
@@ -33,6 +51,7 @@ class RoutineDraft {
   final String? minimumVersion;
   final bool autoStart;
   final List<SubtaskDraft> subtasks;
+  final List<AppLinkDraft> apps;
 }
 
 class SubtaskState {
@@ -88,6 +107,28 @@ class RoutineRepository {
             ..orderBy([(s) => OrderingTerm(expression: s.position)]))
           .get();
 
+  Future<List<({AppData app, String classification})>> getAppLinks(
+    int routineId,
+  ) async {
+    final links = await (_db.select(_db.routineApp)
+          ..where((l) => l.routineId.equals(routineId)))
+        .get();
+    final result = <({AppData app, String classification})>[];
+    for (final link in links) {
+      final app = await (_db.select(_db.app)
+            ..where((a) => a.id.equals(link.appId)))
+          .getSingle();
+      result.add((app: app, classification: link.classification));
+    }
+    return result;
+  }
+
+  Future<List<AppData>> blacklistedApps() =>
+      (_db.select(_db.app)
+            ..where((a) => a.isBlacklisted.equals(1))
+            ..orderBy([(a) => OrderingTerm(expression: a.name)]))
+          .get();
+
   /// Creates or updates a routine and then refreshes today's logs.
   Future<int> save(RoutineDraft draft, DateTime now) {
     return _db.transaction(() async {
@@ -133,6 +174,21 @@ class RoutineRepository {
             ),
           );
         }
+      }
+
+      await (_db.delete(_db.routineApp)
+            ..where((l) => l.routineId.equals(id!)))
+          .go();
+      for (final link in draft.apps) {
+        final appId = await _db.ensureApp(link.packageName, link.name);
+        await _db.into(_db.routineApp).insert(
+              RoutineAppCompanion.insert(
+                routineId: id,
+                appId: appId,
+                classification: link.classification,
+              ),
+              mode: InsertMode.insertOrReplace,
+            );
       }
 
       await syncDay(now);
