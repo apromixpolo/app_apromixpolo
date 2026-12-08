@@ -1,4 +1,5 @@
 import 'package:app_apromixpolo/data/database/app_database.dart';
+import 'package:app_apromixpolo/data/database/app_database_extensions.dart';
 import 'package:app_apromixpolo/data/repositories/routine_repository.dart';
 import 'package:app_apromixpolo/domain/routine_rules.dart';
 import 'package:drift/drift.dart' show Value;
@@ -119,6 +120,28 @@ void main() {
       );
       expect(await repository.getAppLinks(id), hasLength(1));
       expect(await database.select(database.app).get(), hasLength(2));
+    });
+
+    test('blocked apps follow the blacklist, exceptions and the routine',
+        () async {
+      const instagram = AppLinkDraft(
+        packageName: 'com.instagram.android',
+        name: 'Instagram',
+        classification: 'exception',
+      );
+      final id = await createWith([kindle, reddit, instagram]);
+      await database.ensureApp('com.instagram.android', 'Instagram');
+      await database.ensureApp('com.zhiliaoapp.musically', 'TikTok');
+      await (database.update(database.app)
+            ..where((a) => a.packageName.isIn(
+                  ['com.instagram.android', 'com.zhiliaoapp.musically'],
+                )))
+          .write(const AppCompanion(isBlacklisted: Value(1)));
+
+      final forRoutine = await repository.blockedApps(id);
+      expect(forRoutine.map((a) => a.name), ['Reddit', 'TikTok']);
+      final free = await repository.blockedApps(null);
+      expect(free.map((a) => a.name), ['Instagram', 'TikTok']);
     });
 
     test('lists only blacklisted apps', () async {
