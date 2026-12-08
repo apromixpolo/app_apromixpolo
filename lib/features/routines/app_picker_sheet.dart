@@ -2,13 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/services/usage_service.dart';
 
-/// Lets the user pick one of the phone's apps. Returns null if dismissed.
-Future<InstalledApp?> showAppPicker(
+/// Lets the user pick several of the phone's apps. Returns null if
+/// dismissed.
+Future<List<InstalledApp>?> showAppPicker(
   BuildContext context, {
   required String title,
   required List<InstalledApp> apps,
 }) =>
-    showModalBottomSheet<InstalledApp>(
+    showModalBottomSheet<List<InstalledApp>>(
       context: context,
       isScrollControlled: true,
       builder: (context) => _AppPicker(title: title, apps: apps),
@@ -26,6 +27,7 @@ class _AppPicker extends StatefulWidget {
 
 class _AppPickerState extends State<_AppPicker> {
   String _query = '';
+  final Set<String> _selected = {};
 
   @override
   Widget build(BuildContext context) {
@@ -44,9 +46,30 @@ class _AppPickerState extends State<_AppPicker> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
                 children: [
-                  Text(
-                    widget.title,
-                    style: Theme.of(context).textTheme.titleLarge,
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          widget.title,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: _selected.isEmpty
+                            ? null
+                            : () => Navigator.pop(context, [
+                                  for (final app in widget.apps)
+                                    if (_selected.contains(app.packageName))
+                                      app,
+                                ]),
+                        child: Text(
+                          _selected.isEmpty
+                              ? 'Agregar'
+                              : 'Agregar (${_selected.length})',
+                        ),
+                      ),
+                    ],
                   ),
                   TextField(
                     decoration: const InputDecoration(
@@ -64,9 +87,15 @@ class _AppPickerState extends State<_AppPicker> {
                   : ListView(
                       children: [
                         for (final app in shown)
-                          ListTile(
+                          CheckboxListTile(
+                            controlAffinity: ListTileControlAffinity.leading,
                             title: Text(app.name),
-                            onTap: () => Navigator.pop(context, app),
+                            value: _selected.contains(app.packageName),
+                            onChanged: (checked) => setState(
+                              () => checked ?? false
+                                  ? _selected.add(app.packageName)
+                                  : _selected.remove(app.packageName),
+                            ),
                           ),
                       ],
                     ),
