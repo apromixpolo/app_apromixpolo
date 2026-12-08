@@ -15,6 +15,7 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "hasUsageAccess" -> result.success(usage.hasAccess())
+                    "installedApps" -> result.success(usage.installedApps())
                     "openUsageSettings" -> {
                         startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
                         result.success(null)

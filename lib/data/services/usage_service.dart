@@ -12,6 +12,13 @@ class UsageSample {
   final int minutes;
 }
 
+class InstalledApp {
+  const InstalledApp({required this.packageName, required this.name});
+
+  final String packageName;
+  final String name;
+}
+
 /// Reads app usage from Android. See UsageReader.kt.
 class UsageService {
   const UsageService();
@@ -23,6 +30,24 @@ class UsageService {
       return await _channel.invokeMethod<bool>('hasUsageAccess') ?? false;
     } on MissingPluginException {
       return false;
+    }
+  }
+
+  /// Apps the user can open, sorted by name.
+  Future<List<InstalledApp>> installedApps() async {
+    try {
+      final rows = await _channel
+              .invokeListMethod<Map<Object?, Object?>>('installedApps') ??
+          [];
+      return [
+        for (final row in rows)
+          InstalledApp(
+            packageName: row['packageName'] as String,
+            name: row['name'] as String,
+          ),
+      ];
+    } on MissingPluginException {
+      return [];
     }
   }
 

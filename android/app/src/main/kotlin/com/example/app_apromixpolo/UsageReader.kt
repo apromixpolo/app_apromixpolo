@@ -4,6 +4,7 @@ import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
@@ -80,6 +81,18 @@ class UsageReader(private val context: Context) {
                     "minutes" to (it.value / 60_000).toInt(),
                 )
             }
+    }
+
+    /** Every app with a launcher icon, sorted by name. */
+    fun installedApps(): List<Map<String, String>> {
+        val packages = context.packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        return packages.queryIntentActivities(launcher, 0)
+            .map { it.activityInfo.packageName to it.loadLabel(packages).toString() }
+            .filter { it.first != context.packageName }
+            .distinctBy { it.first }
+            .sortedBy { it.second.lowercase() }
+            .map { mapOf("packageName" to it.first, "name" to it.second) }
     }
 
     private fun label(packages: PackageManager, pkg: String): String =

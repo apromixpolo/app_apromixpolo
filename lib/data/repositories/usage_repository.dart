@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../domain/routine_rules.dart';
 import '../../domain/usage_rules.dart';
 import '../database/app_database.dart';
+import '../database/app_database_extensions.dart';
 import '../services/usage_service.dart';
 
 class AppUsage {
@@ -46,21 +47,7 @@ class UsageRepository {
     return _db.transaction(() async {
       await (_db.delete(_db.dailyUsage)..where((u) => u.date.equals(key))).go();
       for (final sample in samples) {
-        final existing = await (_db.select(_db.app)
-              ..where((a) => a.packageName.equals(sample.packageName)))
-            .getSingleOrNull();
-        final appId = existing == null
-            ? await _db.into(_db.app).insert(
-                  AppCompanion.insert(
-                    name: sample.name,
-                    packageName: sample.packageName,
-                  ),
-                )
-            : existing.id;
-        if (existing != null && existing.name != sample.name) {
-          await (_db.update(_db.app)..where((a) => a.id.equals(appId)))
-              .write(AppCompanion(name: Value(sample.name)));
-        }
+        final appId = await _db.ensureApp(sample.packageName, sample.name);
         await _db.into(_db.dailyUsage).insert(
               DailyUsageCompanion.insert(
                 date: key,
