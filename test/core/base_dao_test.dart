@@ -29,7 +29,7 @@ void main() {
 
     expect(row, isNotNull);
     expect(row!.name, 'a');
-    expect(row.isBlacklisted, isFalse);
+    expect(row.isBlacklisted, 0);
   });
 
   test('findById returns null when the row does not exist', () async {
