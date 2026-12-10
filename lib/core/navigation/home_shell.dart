@@ -24,9 +24,13 @@ class HomeShell extends ConsumerWidget {
               backgroundColor: scheme.primaryContainer,
               child: Icon(Icons.wb_twilight, color: scheme.onPrimaryContainer),
             ),
-            const Text(
-              'apromixpolo',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            const Flexible(
+              child: Text(
+                'apromixpolo',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
           ],
         ),
