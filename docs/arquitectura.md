@@ -13,6 +13,30 @@ Flujo: pantalla → ViewModel → repositorio → base de datos.
 | domain/ | Modelos y reglas: racha, retos, hora de regalo |
 | features/ | today, routines, focus, progress, usage, settings |
 
+## Arquitectura objetivo (en migración)
+
+Se está migrando a una estructura por módulo. Mientras un módulo no se migre, sigue como se describe arriba.
+
+```
+lib/features/<module>/
+  entity/       datos de las tablas (alias de las clases de Drift o clases propias)
+  control/      DAOs: único acceso a la base de datos y a Android
+  service/      reglas de negocio y validaciones; solo habla con control
+  controller/   estado de la pantalla y eventos; único que usa el service
+  boundary/
+    pages/      pantallas
+    widgets/    componentes pequeños y reutilizables
+    dialogs/    modales y alertas
+```
+
+Reglas:
+- Pantalla → controller → service → control → base de datos. Ninguna capa salta a otra.
+- `core/data/base_dao.dart` ofrece `BaseDao` (CRUD común) y `DaoException`. Solo para tablas con `id` entero.
+- Un módulo no importa a otro: el service recibe funciones para lo que necesite de fuera. Los tipos comunes van en `shared/`.
+- Los controllers exponen estado pequeño (con `select`) para no reconstruir pantallas completas.
+
+Orden de migración: focus, usage, progress, routines y today, apps y settings.
+
 ## Librerías
 
 | Para | Librería |

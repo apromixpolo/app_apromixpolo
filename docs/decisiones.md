@@ -28,3 +28,9 @@
 | En una sesión libre se pausa la lista negra completa | Elegir las apps al empezar queda pendiente |
 | Al pausar o salir de la sesión se quita el bloqueo | Pausar es un descanso |
 | Una rutina "en curso" fuera de la sesión de concentración no bloquea apps | Fuera de lo aprobado en las reglas |
+| Nueva arquitectura por módulo: entity, control, service, controller y boundary (pages, widgets, dialogs). Reemplaza a "MVVM con repositorios" cuando termine la migración | Más control y archivos pequeños con una sola responsabilidad; el lag del tema era solo del modo debug |
+| La migración se hace por módulos, una rama por módulo desde `develop`, empezando por `focus`, sin cambiar el comportamiento | Cambios pequeños y revisables |
+| Entity: alias de la clase que genera Drift si coincide con la tabla; clase propia solo para datos combinados | Evita duplicar campos |
+| `BaseDao` (en `core/data`) solo para tablas con `id` entero; las de clave compuesta llevan métodos propios | Una base común no encaja con claves compuestas |
+| Carpeta `controller/` en singular | Igual que el proyecto de ejemplo |
+| Los módulos no se importan entre sí: se comunican con funciones que recibe el service; los tipos comunes van en `shared/` | Evita dependencias cruzadas |
