@@ -41,7 +41,7 @@ abstract class BaseDao<T extends Table, D> {
     if (limit != null && limit <= 0) {
       throw ArgumentError('limit must be greater than 0.');
     }
-    return _run('findAll', () {
+    return runDb('findAll', () {
       final query = db.select(table)
         ..orderBy([(_) => OrderingTerm.asc(idColumn)]);
       // SQLite needs a LIMIT to use an OFFSET; -1 means "no limit".
@@ -54,7 +54,7 @@ abstract class BaseDao<T extends Table, D> {
 
   /// Returns the row with [id], or null if it does not exist.
   Future<D?> findById(int id) {
-    return _run(
+    return runDb(
       'findById',
       () => (db.select(table)..where((_) => idColumn.equals(id)))
           .getSingleOrNull(),
@@ -63,13 +63,13 @@ abstract class BaseDao<T extends Table, D> {
 
   /// Inserts a row and returns its new id.
   Future<int> insert(Insertable<D> entry) {
-    return _run('insert', () => db.into(table).insert(entry));
+    return runDb('insert', () => db.into(table).insert(entry));
   }
 
   /// Updates the row with [id] with the fields set in [changes].
   /// Returns true if the row existed.
   Future<bool> update(int id, Insertable<D> changes) {
-    return _run('update', () async {
+    return runDb('update', () async {
       final rows = await (db.update(table)..where((_) => idColumn.equals(id)))
           .write(changes);
       return rows > 0;
@@ -78,7 +78,7 @@ abstract class BaseDao<T extends Table, D> {
 
   /// Deletes the row with [id]. Returns true if the row existed.
   Future<bool> deleteById(int id) {
-    return _run('deleteById', () async {
+    return runDb('deleteById', () async {
       final rows =
           await (db.delete(table)..where((_) => idColumn.equals(id))).go();
       return rows > 0;
@@ -87,7 +87,7 @@ abstract class BaseDao<T extends Table, D> {
 
   /// Number of rows in the table.
   Future<int> count() {
-    return _run('count', () {
+    return runDb('count', () {
       final total = countAll();
       final query = db.selectOnly(table)..addColumns([total]);
       return query.map((row) => row.read(total)!).getSingle();
@@ -101,8 +101,9 @@ abstract class BaseDao<T extends Table, D> {
   }
 
   /// Runs a database operation and turns any failure into a [DaoException],
-  /// keeping the original stack trace for debugging.
-  Future<R> _run<R>(String operation, Future<R> Function() action) async {
+  /// keeping the original stack trace for debugging. Subclasses use it for
+  /// their own queries so every DAO reports errors the same way.
+  Future<R> runDb<R>(String operation, Future<R> Function() action) async {
     try {
       return await action();
     } on DaoException {
