@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/routine_rules.dart';
-import '../../domain/usage_rules.dart';
+import '../../domain/blocking_rules.dart';
 import '../database/app_database.dart';
 import '../database/app_database_extensions.dart';
 

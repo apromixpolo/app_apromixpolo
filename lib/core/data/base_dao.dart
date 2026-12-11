@@ -103,16 +103,21 @@ abstract class BaseDao<T extends Table, D> {
   /// Runs a database operation and turns any failure into a [DaoException],
   /// keeping the original stack trace for debugging. Subclasses use it for
   /// their own queries so every DAO reports errors the same way.
-  Future<R> runDb<R>(String operation, Future<R> Function() action) async {
-    try {
-      return await action();
-    } on DaoException {
-      rethrow;
-    } catch (error, stackTrace) {
-      Error.throwWithStackTrace(
-        DaoException('Database error in $operation', error),
-        stackTrace,
-      );
-    }
+  Future<R> runDb<R>(String operation, Future<R> Function() action) =>
+      guardDb(operation, action);
+}
+
+/// Same as [BaseDao.runDb], for DAOs of tables without an integer `id`
+/// that cannot extend [BaseDao].
+Future<R> guardDb<R>(String operation, Future<R> Function() action) async {
+  try {
+    return await action();
+  } on DaoException {
+    rethrow;
+  } catch (error, stackTrace) {
+    Error.throwWithStackTrace(
+      DaoException('Database error in $operation', error),
+      stackTrace,
+    );
   }
 }

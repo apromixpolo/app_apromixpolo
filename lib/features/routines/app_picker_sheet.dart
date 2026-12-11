@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/services/usage_service.dart';
+import '../../core/platform/usage_service.dart';
 
 /// Lets the user pick several of the phone's apps. Returns null if
 /// dismissed.

@@ -7,7 +7,7 @@ import '../../features/routines/routine_list_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/today/routine_detail_screen.dart';
 import '../../features/today/today_screen.dart';
-import '../../features/usage/usage_screen.dart';
+import '../../features/usage/boundary/pages/usage_page.dart';
 import 'home_shell.dart';
 
 GoRouter createRouter() {
@@ -23,7 +23,7 @@ GoRouter createRouter() {
           branch('/today', (context, state) => const TodayScreen()),
           branch('/focus', (context, state) => const FocusPage()),
           branch('/progress', (context, state) => const ProgressScreen()),
-          branch('/usage', (context, state) => const UsageScreen()),
+          branch('/usage', (context, state) => const UsagePage()),
         ],
       ),
       GoRoute(

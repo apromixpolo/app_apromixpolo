@@ -37,10 +37,12 @@ Reglas:
 
 Orden de migración: focus, usage, progress, routines y today, apps y settings.
 
-Ya migrado: `focus` (`lib/features/focus/`). Es el ejemplo a seguir:
+Ya migrados: `focus` y `usage`. `focus` es el ejemplo a seguir:
 - El reloj usa su propio estado (`focusRemainingProvider`), así que solo se redibuja el reloj cada segundo.
 - Cada widget de `boundary/widgets/` lee solo la parte del estado que muestra (con `select`).
 - Las rutinas entran al `service` como funciones; la conexión está únicamente en `controller/focus_providers.dart`.
+- El puente con Android (`UsageService`, `InstalledApp`) está en `core/platform/` porque lo usan varios módulos.
+- `usage` no extiende `BaseDao` (su tabla tiene clave compuesta): usa `guardDb` para reportar errores igual.
 
 ## Librerías
 
