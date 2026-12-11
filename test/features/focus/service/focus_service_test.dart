@@ -1,5 +1,5 @@
 import 'package:app_apromixpolo/data/database/app_database.dart';
-import 'package:app_apromixpolo/data/services/usage_service.dart';
+import 'package:app_apromixpolo/core/platform/usage_service.dart';
 import 'package:app_apromixpolo/features/focus/control/focus_blocker.dart';
 import 'package:app_apromixpolo/features/focus/control/focus_session_dao.dart';
 import 'package:app_apromixpolo/features/focus/entity/focus_mode.dart';

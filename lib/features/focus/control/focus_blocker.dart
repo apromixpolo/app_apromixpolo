@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-import '../../../data/services/usage_service.dart';
+import '../../../core/platform/usage_service.dart';
 import '../entity/focus_models.dart';
 
 /// Android side of a focus session: the pause screen for distracting apps

@@ -1,14 +1,17 @@
+import 'package:app_apromixpolo/core/platform/usage_service.dart';
 import 'package:app_apromixpolo/data/database/app_database.dart';
-import 'package:app_apromixpolo/data/repositories/usage_repository.dart';
-import 'package:app_apromixpolo/data/services/usage_service.dart';
-import 'package:app_apromixpolo/domain/usage_rules.dart';
+import 'package:app_apromixpolo/features/usage/control/usage_dao.dart';
+import 'package:app_apromixpolo/features/usage/control/usage_source.dart';
+import 'package:app_apromixpolo/features/usage/entity/app_class.dart';
+import 'package:app_apromixpolo/features/usage/entity/usage_filter.dart';
+import 'package:app_apromixpolo/features/usage/service/usage_stats_service.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late AppDatabase database;
-  late UsageRepository repository;
+  late UsageStatsService repository;
   final day = DateTime(2026, 12, 8);
 
   const instagram = UsageSample(
@@ -24,7 +27,11 @@ void main() {
 
   setUp(() {
     database = AppDatabase(NativeDatabase.memory());
-    repository = UsageRepository(database);
+    repository = UsageStatsService(
+      dao: UsageDao(database),
+      // Android is never reached: these tests only save and read.
+      source: const UsageSource(UsageService()),
+    );
   });
   tearDown(() => database.close());
 
@@ -76,5 +83,51 @@ void main() {
     final usage = (await repository.load(day, day)).day(day).single;
     expect(usage.appClass, AppClass.helps);
     expect(usage.routineNames, ['Read']);
+  });
+
+  test('the day summary compares with the previous day', () async {
+    final yesterday = day.subtract(const Duration(days: 1));
+    await repository.saveDay(yesterday, [kindle]);
+    await repository.saveDay(day, [instagram, kindle]);
+    final data = await repository.load(yesterday, day);
+
+    final summary = repository.summarizeDay(data, day);
+
+    expect(summary.totals.total, 56);
+    expect(summary.before, 32);
+    expect(summary.diff, 24);
+    expect(summary.longest, 32);
+    expect(summary.apps.length, 2);
+  });
+
+  test('the week summary averages only the days with data', () async {
+    // 2026-12-08 is a Tuesday: the week starts on 2026-12-07.
+    await repository.saveDay(DateTime(2026, 12, 7), [kindle]);
+    await repository.saveDay(day, [instagram, kindle]);
+    final data = await repository.load(DateTime(2026, 12, 6), DateTime(2026, 12, 13));
+
+    final summary = repository.summarizeWeek(data, day);
+
+    expect(summary.days.length, 7);
+    expect(summary.average, (32 + 56) ~/ 2);
+    expect(summary.highest, 56);
+  });
+
+  test('the filter keeps only the chosen class', () async {
+    await repository.saveDay(day, [instagram, kindle]);
+    final id = (await repository.load(day, day))
+        .day(day)
+        .firstWhere((a) => a.app.name == 'Instagram')
+        .app
+        .id;
+    await repository.addToBlacklist(id);
+    final apps = (await repository.load(day, day)).day(day);
+
+    expect(repository.filterApps(apps, UsageFilter.all).length, 2);
+    expect(
+      repository.filterApps(apps, UsageFilter.distracts).map((a) => a.app.name),
+      ['Instagram'],
+    );
+    expect(repository.filterApps(apps, UsageFilter.helps), isEmpty);
   });
 }

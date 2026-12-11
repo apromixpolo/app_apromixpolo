@@ -1,4 +1,6 @@
-import 'package:app_apromixpolo/domain/usage_rules.dart';
+import 'package:app_apromixpolo/features/usage/entity/app_class.dart';
+import 'package:app_apromixpolo/features/usage/entity/usage_totals.dart';
+import 'package:app_apromixpolo/features/usage/service/usage_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -37,17 +39,10 @@ void main() {
     expect(totals.distracts, 20);
   });
 
-  test('blocks the blacklist except exceptions, plus extra distractions', () {
-    expect(
-      blockedPackages(
-        blacklist: ['instagram', 'youtube', 'tiktok'],
-        links: {
-          'youtube': 'exception',
-          'reddit': 'distracts',
-          'kindle': 'helps',
-        },
-      ),
-      {'instagram', 'tiktok', 'reddit'},
-    );
+  test('the week starts on Monday', () {
+    // 2026-12-10 is a Thursday; 2026-12-06 is a Sunday.
+    expect(mondayKeyOf(DateTime(2026, 12, 10)), '2026-12-07');
+    expect(mondayKeyOf(DateTime(2026, 12, 7)), '2026-12-07');
+    expect(mondayKeyOf(DateTime(2026, 12, 6)), '2026-11-30');
   });
 }

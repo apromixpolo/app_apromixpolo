@@ -36,3 +36,7 @@
 | Los módulos no se importan entre sí: se comunican con funciones que recibe el service; los tipos comunes van en `shared/` | Evita dependencias cruzadas |
 | `BaseDao.runDb` es público | Los DAOs de cada módulo lo usan para sus consultas y reportan los errores igual |
 | El módulo `focus` se migró sin cambiar su comportamiento; el reloj tiene su propio estado | Antes toda la pantalla se redibujaba cada segundo |
+| El puente con Android (`UsageService`, `InstalledApp`) vive en `core/platform/` | Lo usan usage, focus y routines; así ningún módulo importa a otro |
+| `blockedPackages` pasa a `domain/blocking_rules.dart` hasta migrar routines | No es una regla de uso, sino de bloqueo |
+| El servicio del módulo usage se llama `UsageStatsService` | `UsageService` ya es el puente con Android |
+| El estado de la vista de Uso (día, semana, filtro) está en un controller con `select` | Antes cualquier cambio redibujaba toda la pantalla |
