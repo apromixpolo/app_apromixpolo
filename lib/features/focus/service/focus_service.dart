@@ -10,18 +10,13 @@ import '../entity/focus_status.dart';
 /// functions it receives. It never imports another module.
 class FocusService {
   FocusService({
-    required FocusSessionDao dao,
-    required FocusBlocker blocker,
-    required Future<List<BlockableApp>> Function(int? routineId) blockedApps,
-    required Future<String?> Function(int routineId) routineName,
-    required Future<String?> Function(int routineId) todayRoutineName,
-    required Future<void> Function(int routineId) completeRoutine,
-  })  : _dao = dao,
-        _blocker = blocker,
-        _blockedApps = blockedApps,
-        _routineName = routineName,
-        _todayRoutineName = todayRoutineName,
-        _completeRoutine = completeRoutine;
+    required this._dao,
+    required this._blocker,
+    required this._blockedApps,
+    required this._routineName,
+    required this._todayRoutineName,
+    required this._completeRoutine,
+  });
 
   final FocusSessionDao _dao;
   final FocusBlocker _blocker;
