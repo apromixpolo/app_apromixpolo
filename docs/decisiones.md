@@ -34,3 +34,5 @@
 | `BaseDao` (en `core/data`) solo para tablas con `id` entero; las de clave compuesta llevan métodos propios | Una base común no encaja con claves compuestas |
 | Carpeta `controller/` en singular | Igual que el proyecto de ejemplo |
 | Los módulos no se importan entre sí: se comunican con funciones que recibe el service; los tipos comunes van en `shared/` | Evita dependencias cruzadas |
+| `BaseDao.runDb` es público | Los DAOs de cada módulo lo usan para sus consultas y reportan los errores igual |
+| El módulo `focus` se migró sin cambiar su comportamiento; el reloj tiene su propio estado | Antes toda la pantalla se redibujaba cada segundo |

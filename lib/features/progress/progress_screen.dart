@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/section_card.dart';
 import '../../data/providers/progress_providers.dart';
 import '../../data/repositories/progress_repository.dart';
-import '../../domain/focus_rules.dart';
+import '../focus/entity/focus_mode.dart';
 import '../../domain/progress_rules.dart';
 import '../../domain/routine_rules.dart';
 import '../routines/routine_labels.dart';

@@ -3,7 +3,8 @@ import 'package:drift/drift.dart';
 import '../../domain/progress_rules.dart';
 import '../../domain/routine_rules.dart';
 import '../database/app_database.dart';
-import 'focus_repository.dart';
+import '../../features/focus/control/focus_session_dao.dart';
+import '../../features/focus/entity/focus_record.dart';
 
 class TimelineEntry {
   const TimelineEntry({
@@ -39,10 +40,10 @@ class ProgressData {
 }
 
 class ProgressRepository {
-  ProgressRepository(this._db) : _focus = FocusRepository(_db);
+  ProgressRepository(this._db) : _focus = FocusSessionDao(_db);
 
   final AppDatabase _db;
-  final FocusRepository _focus;
+  final FocusSessionDao _focus;
 
   Stream<ProgressData> watch(DateTime now) => _db
       .customSelect(
@@ -84,7 +85,7 @@ class ProgressRepository {
               note: log.note,
             ),
       ].take(60).toList(),
-      focusWeek: await _focus.getFrom(monday),
+      focusWeek: await _focus.findFrom(monday),
     );
   }
 }
