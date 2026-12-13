@@ -1,4 +1,4 @@
-import '../../../routines/routine_labels.dart';
+import '../../../../shared/labels.dart';
 import '../../service/usage_rules.dart';
 
 String _month(DateTime d) => const [

@@ -1,4 +1,4 @@
-import '../../../domain/routine_rules.dart';
+import '../../../shared/routine_status.dart';
 import '../control/progress_dao.dart';
 import '../entity/progress_data.dart';
 import '../entity/progress_focus_session.dart';

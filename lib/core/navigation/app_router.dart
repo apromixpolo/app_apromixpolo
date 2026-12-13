@@ -2,11 +2,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/focus/boundary/pages/focus_page.dart';
 import '../../features/progress/boundary/pages/progress_page.dart';
+import '../../features/routines/boundary/pages/routine_detail_page.dart';
+import '../../features/routines/boundary/pages/today_page.dart';
 import '../../features/routines/routine_form_screen.dart';
 import '../../features/routines/routine_list_screen.dart';
 import '../../features/settings/settings_screen.dart';
-import '../../features/today/routine_detail_screen.dart';
-import '../../features/today/today_screen.dart';
 import '../../features/usage/boundary/pages/usage_page.dart';
 import 'home_shell.dart';
 
@@ -20,7 +20,7 @@ GoRouter createRouter() {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
         branches: [
-          branch('/today', (context, state) => const TodayScreen()),
+          branch('/today', (context, state) => const TodayPage()),
           branch('/focus', (context, state) => const FocusPage()),
           branch('/progress', (context, state) => const ProgressPage()),
           branch('/usage', (context, state) => const UsagePage()),
@@ -28,7 +28,7 @@ GoRouter createRouter() {
       ),
       GoRoute(
         path: '/today/:id',
-        builder: (context, state) => RoutineDetailScreen(
+        builder: (context, state) => RoutineDetailPage(
           routineId: int.parse(state.pathParameters['id']!),
         ),
       ),

@@ -1,6 +1,6 @@
 import 'package:app_apromixpolo/app.dart';
 import 'package:app_apromixpolo/features/progress/controller/progress_providers.dart';
-import 'package:app_apromixpolo/data/providers/routine_providers.dart';
+import 'package:app_apromixpolo/features/routines/controller/routine_providers.dart';
 import 'package:app_apromixpolo/data/providers/theme_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

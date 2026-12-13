@@ -1,5 +1,5 @@
 import 'package:app_apromixpolo/data/database/app_database.dart';
-import 'package:app_apromixpolo/domain/routine_rules.dart';
+import 'package:app_apromixpolo/shared/routine_status.dart';
 import 'package:app_apromixpolo/features/progress/control/progress_dao.dart';
 import 'package:app_apromixpolo/features/progress/entity/progress_focus_session.dart';
 import 'package:app_apromixpolo/features/progress/service/progress_service.dart';

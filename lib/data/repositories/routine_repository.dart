@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
-import '../../domain/routine_rules.dart';
 import '../../domain/blocking_rules.dart';
+import '../../features/routines/service/routine_rules.dart';
 import '../database/app_database.dart';
 import '../database/app_database_extensions.dart';
 
@@ -62,29 +62,14 @@ class RoutineDraft {
   final List<AppLinkDraft> apps;
 }
 
-class SubtaskState {
-  const SubtaskState(this.subtask, {required this.completed});
-
-  final SubtaskData subtask;
-  final bool completed;
-}
-
-class TodayRoutine {
-  const TodayRoutine(this.routine, this.log, this.subtasks);
-
-  final RoutineData routine;
-  final RoutineLogData log;
-  final List<SubtaskState> subtasks;
-
-  RoutineStatus get status => RoutineStatus.parse(log.status);
-  int get completedSubtasks => subtasks.where((s) => s.completed).length;
-  BoardColumn get column => boardColumn(status, completedSubtasks);
-}
-
 class RoutineRepository {
-  RoutineRepository(this._db);
+  RoutineRepository(this._db, {required Future<void> Function(DateTime) syncDay})
+      : _syncDay = syncDay;
 
   final AppDatabase _db;
+
+  /// Refreshes the daily logs; provided by the routine log service.
+  final Future<void> Function(DateTime) _syncDay;
 
   Stream<T> _watch<T>(Future<T> Function() load) => _db
       .customSelect(
@@ -222,7 +207,7 @@ class RoutineRepository {
             );
       }
 
-      await syncDay(now);
+      await _syncDay(now);
       return id;
     });
   }
@@ -231,131 +216,6 @@ class RoutineRepository {
   Future<void> deactivate(int id, DateTime now) async {
     await (_db.update(_db.routine)..where((r) => r.id.equals(id)))
         .write(const RoutineCompanion(isActive: Value(0)));
-    await syncDay(now);
+    await _syncDay(now);
   }
-
-  /// Closes past days and prepares the logs for today.
-  ///
-  /// Days when the app was not opened still need to be filled in when the
-  /// streak is built.
-  Future<void> syncDay(DateTime now) {
-    final today = dateKey(now);
-    return _db.transaction(() async {
-      await (_db.update(_db.routineLog)
-            ..where(
-              (l) =>
-                  l.status.equals(RoutineStatus.pending.name) &
-                  l.date.isSmallerThanValue(today),
-            ))
-          .write(
-        RoutineLogCompanion(status: Value(RoutineStatus.missed.name)),
-      );
-
-      final routines = await _db.select(_db.routine).get();
-      for (final routine in routines) {
-        final scheduled = routine.isActive == 1 &&
-            parseWeekdays(routine.weekdays).contains(now.weekday);
-        var log = await (_db.select(_db.routineLog)
-              ..where(
-                (l) => l.routineId.equals(routine.id) & l.date.equals(today),
-              ))
-            .getSingleOrNull();
-
-        // A log already created today stays, even if the routine was edited
-        // or deleted: those changes apply from tomorrow.
-        if (!scheduled && log == null) continue;
-
-        log ??= await _db.into(_db.routineLog).insertReturning(
-              RoutineLogCompanion.insert(routineId: routine.id, date: today),
-            );
-        for (final subtask in await getSubtasks(routine.id)) {
-          await _db.into(_db.routineLogSubtask).insert(
-                RoutineLogSubtaskCompanion.insert(
-                  routineLogId: log.id,
-                  subtaskId: subtask.id,
-                ),
-                mode: InsertMode.insertOrIgnore,
-              );
-        }
-      }
-    });
-  }
-
-  Stream<List<TodayRoutine>> watchDay(DateTime day) =>
-      _watch(() => getDay(day));
-
-  Future<List<TodayRoutine>> getDay(DateTime day) async {
-    final logs = await (_db.select(_db.routineLog)
-          ..where((l) => l.date.equals(dateKey(day))))
-        .get();
-    final result = <TodayRoutine>[];
-    for (final log in logs) {
-      final checks = await (_db.select(_db.routineLogSubtask)
-            ..where((c) => c.routineLogId.equals(log.id)))
-          .get();
-      final done = {
-        for (final c in checks)
-          if (c.completed == 1) c.subtaskId,
-      };
-      result.add(
-        TodayRoutine(await getRoutine(log.routineId), log, [
-          for (final s in await getSubtasks(log.routineId))
-            SubtaskState(s, completed: done.contains(s.id)),
-        ]),
-      );
-    }
-    // Routines without time go last.
-    result.sort(
-      (a, b) => (a.routine.time ?? '99').compareTo(b.routine.time ?? '99'),
-    );
-    return result;
-  }
-
-  Future<void> setSubtask(
-    TodayRoutine item,
-    int subtaskId, {
-    required bool completed,
-  }) {
-    return _db.transaction(() async {
-      await (_db.update(_db.routineLogSubtask)
-            ..where(
-              (c) =>
-                  c.routineLogId.equals(item.log.id) &
-                  c.subtaskId.equals(subtaskId),
-            ))
-          .write(
-        RoutineLogSubtaskCompanion(completed: Value(completed ? 1 : 0)),
-      );
-
-      final checks = await (_db.select(_db.routineLogSubtask)
-            ..where((c) => c.routineLogId.equals(item.log.id)))
-          .get();
-      final current = await (_db.select(_db.routineLog)
-            ..where((l) => l.id.equals(item.log.id)))
-          .getSingle();
-      await setStatus(
-        item.log.id,
-        statusFromSubtasks(
-          RoutineStatus.parse(current.status),
-          completed: checks.where((c) => c.completed == 1).length,
-          total: checks.length,
-        ),
-      );
-    });
-  }
-
-  Future<void> setStatus(int logId, RoutineStatus status) =>
-      (_db.update(_db.routineLog)..where((l) => l.id.equals(logId)))
-          .write(RoutineLogCompanion(status: Value(status.name)));
-
-  Future<void> setNote(int logId, String note) =>
-      (_db.update(_db.routineLog)..where((l) => l.id.equals(logId))).write(
-        RoutineLogCompanion(
-          note: Value(note.trim().isEmpty ? null : note),
-        ),
-      );
-
-  Future<void> setEmotion(int logId, String? emotion) =>
-      (_db.update(_db.routineLog)..where((l) => l.id.equals(logId)))
-          .write(RoutineLogCompanion(emotion: Value(emotion)));
 }

@@ -42,3 +42,7 @@
 | El estado de la vista de Uso (día, semana, filtro) está en un controller con `select` | Antes cualquier cambio redibujaba toda la pantalla |
 | Progress solo lee: no tiene `BaseDao` ni escribe en las tablas de otros módulos | Sus datos vienen de rutinas y concentración |
 | Progress recibe las sesiones de concentración como función con un tipo propio (`ProgressFocusSession`) | No importa clases del módulo focus |
+| `RoutineStatus`, `dateKey` y los textos comunes pasan a `lib/shared/` | Los usan varios módulos; así ninguno importa a routines |
+| Routines se migra en dos ramas: registro diario (`routines-today`) y CRUD (`routines-manage`) | Cambios pequeños y fáciles de revisar |
+| `getDay` usa una consulta con join en lugar de 3 consultas por registro | Misma lógica, menos consultas |
+| `RoutineRepository` recibe `syncDay` como función mientras dura la migración | Evita que el repositorio dependa del servicio; se elimina en `routines-manage` |

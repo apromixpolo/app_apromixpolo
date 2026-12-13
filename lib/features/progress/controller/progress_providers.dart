@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/providers/database_provider.dart';
-import '../../../data/providers/routine_providers.dart';
 import '../../focus/controller/focus_providers.dart';
 import '../../focus/entity/focus_mode.dart';
+import '../../routines/controller/routine_providers.dart';
 import '../control/progress_dao.dart';
 import '../entity/progress_data.dart';
 import '../service/progress_service.dart';
