@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/section_card.dart';
-import '../../../routines/routine_labels.dart';
+import '../../../../shared/labels.dart';
 import '../../entity/app_class.dart';
 import '../../entity/app_usage.dart';
 

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/widgets/section_card.dart';
-import '../../data/repositories/routine_repository.dart';
-import '../../domain/routine_rules.dart';
-import '../routines/routine_labels.dart';
+import '../../../../shared/labels.dart';
+import '../../entity/board_column.dart';
+import '../../entity/today_routine.dart';
+import 'today_summary_card.dart';
 
 /// Four summary cards. Streak, focus and social data arrive in later phases,
 /// so they show an empty state instead of sample numbers.
@@ -31,7 +31,7 @@ class TodaySummary extends StatelessWidget {
       spacing: 12,
       children: [
         _pair(
-          _SummaryCard(
+          TodaySummaryCard(
             title: 'Racha · 0 días',
             icon: Icons.local_fire_department,
             children: [
@@ -48,7 +48,7 @@ class TodaySummary extends StatelessWidget {
               ),
             ],
           ),
-          _SummaryCard(
+          TodaySummaryCard(
             title: 'Rutinas hoy',
             icon: Icons.checklist,
             onTap: next == null ? null : () => onOpen(next),
@@ -85,12 +85,12 @@ class TodaySummary extends StatelessWidget {
           ),
         ),
         _pair(
-          const _SummaryCard(
+          const TodaySummaryCard(
             title: 'Concentración',
             icon: Icons.center_focus_strong,
             children: [Text('Sin sesiones aún')],
           ),
-          const _SummaryCard(
+          const TodaySummaryCard(
             title: 'Redes sociales',
             icon: Icons.hourglass_bottom,
             children: [Text('Sin datos aún')],
@@ -107,108 +107,4 @@ class TodaySummary extends StatelessWidget {
           children: [Expanded(child: left), Expanded(child: right)],
         ),
       );
-}
-
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
-    required this.title,
-    required this.icon,
-    required this.children,
-    this.onTap,
-  });
-
-  final String title;
-  final IconData icon;
-  final List<Widget> children;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return SectionCard(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(title)),
-              Icon(icon, size: 18),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ...children,
-        ],
-      ),
-    );
-  }
-}
-
-class RoutineCard extends StatelessWidget {
-  const RoutineCard({
-    super.key,
-    required this.item,
-    required this.onOpen,
-    required this.onMinimum,
-  });
-
-  final TodayRoutine item;
-  final VoidCallback onOpen;
-  final VoidCallback onMinimum;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final routine = item.routine;
-    return SectionCard(
-      onTap: onOpen,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Row(
-            spacing: 8,
-            children: [
-              Tag(icon: Icons.flag, label: priorityLabels[routine.priority]!),
-              if (routine.time != null)
-                Tag(icon: Icons.schedule, label: routine.time!),
-            ],
-          ),
-          Text(routine.name, style: theme.textTheme.titleMedium),
-          if (routine.reason != null) Text('Motivo: ${routine.reason}'),
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: Text(
-                  routine.minimumVersion == null
-                      ? ''
-                      : 'Versión mínima: ${routine.minimumVersion}',
-                ),
-              ),
-              if (item.subtasks.isNotEmpty)
-                Text('${item.completedSubtasks}/${item.subtasks.length}'),
-            ],
-          ),
-          if (!item.status.isCompleted)
-            Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: onOpen,
-                    icon: const Icon(Icons.play_arrow),
-                    label: const Text('Empezar'),
-                  ),
-                ),
-                if (routine.minimumVersion != null)
-                  OutlinedButton(
-                    onPressed: onMinimum,
-                    child: const Text('Mínima'),
-                  ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
 }

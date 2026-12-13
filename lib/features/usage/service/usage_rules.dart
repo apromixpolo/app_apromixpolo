@@ -1,7 +1,7 @@
 /// App classification. See docs/reglas-de-negocio.md.
 library;
 
-import '../../../domain/routine_rules.dart';
+import '../../../shared/date_keys.dart';
 import '../entity/app_class.dart';
 
 /// Classification of an app for the whole day.

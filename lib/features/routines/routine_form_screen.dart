@@ -8,9 +8,9 @@ import '../../data/providers/routine_providers.dart';
 import '../../core/platform/platform_providers.dart';
 import '../../data/repositories/routine_repository.dart';
 import '../../core/platform/usage_service.dart';
-import '../../domain/routine_rules.dart';
+import 'service/routine_rules.dart';
 import 'app_picker_sheet.dart';
-import 'routine_labels.dart';
+import '../../shared/labels.dart';
 
 class _SubtaskField {
   _SubtaskField({this.id, String name = ''})

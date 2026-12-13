@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../routines/routine_labels.dart';
+import '../../../../shared/labels.dart';
 import '../../controller/usage_view_controller.dart';
 import '../../entity/app_usage.dart';
 

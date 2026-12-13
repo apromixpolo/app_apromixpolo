@@ -1,7 +1,7 @@
 /// Streak and consistency rules. See docs/reglas-de-negocio.md.
 library;
 
-import '../../../domain/routine_rules.dart';
+import '../../../shared/routine_status.dart';
 import '../entity/day_outcome.dart';
 import '../entity/progress_summary.dart';
 

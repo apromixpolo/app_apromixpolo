@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/section_card.dart';
-import '../../../../domain/routine_rules.dart';
-import '../../../routines/routine_labels.dart';
+import '../../../../shared/routine_status.dart';
+import '../../../../shared/labels.dart';
 import '../../entity/timeline_entry.dart';
 
 /// One entry of the timeline.

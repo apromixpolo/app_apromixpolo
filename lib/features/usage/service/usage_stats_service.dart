@@ -1,6 +1,6 @@
 import '../../../core/platform/usage_service.dart';
 import '../../../data/database/app_database.dart';
-import '../../../domain/routine_rules.dart';
+import '../../../shared/date_keys.dart';
 import '../control/usage_dao.dart';
 import '../control/usage_source.dart';
 import '../entity/app_class.dart';

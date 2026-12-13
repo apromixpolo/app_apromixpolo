@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/data/base_dao.dart';
 import '../../../data/database/app_database.dart';
-import '../../../domain/routine_rules.dart';
+import '../../../shared/date_keys.dart';
 import '../entity/focus_record.dart';
 import '../entity/focus_status.dart';
 

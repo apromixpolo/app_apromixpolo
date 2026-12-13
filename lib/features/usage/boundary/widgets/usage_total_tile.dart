@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../routines/routine_labels.dart';
+import '../../../../shared/labels.dart';
 
 /// Minutes of one class (helps, distracts, other) in the day card.
 class UsageTotalTile extends StatelessWidget {
