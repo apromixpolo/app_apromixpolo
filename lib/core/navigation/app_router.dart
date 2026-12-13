@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../../features/focus/boundary/pages/focus_page.dart';
-import '../../features/progress/progress_screen.dart';
+import '../../features/progress/boundary/pages/progress_page.dart';
 import '../../features/routines/routine_form_screen.dart';
 import '../../features/routines/routine_list_screen.dart';
 import '../../features/settings/settings_screen.dart';
@@ -22,7 +22,7 @@ GoRouter createRouter() {
         branches: [
           branch('/today', (context, state) => const TodayScreen()),
           branch('/focus', (context, state) => const FocusPage()),
-          branch('/progress', (context, state) => const ProgressScreen()),
+          branch('/progress', (context, state) => const ProgressPage()),
           branch('/usage', (context, state) => const UsagePage()),
         ],
       ),

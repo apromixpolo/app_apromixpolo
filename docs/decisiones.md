@@ -40,3 +40,5 @@
 | `blockedPackages` pasa a `domain/blocking_rules.dart` hasta migrar routines | No es una regla de uso, sino de bloqueo |
 | El servicio del módulo usage se llama `UsageStatsService` | `UsageService` ya es el puente con Android |
 | El estado de la vista de Uso (día, semana, filtro) está en un controller con `select` | Antes cualquier cambio redibujaba toda la pantalla |
+| Progress solo lee: no tiene `BaseDao` ni escribe en las tablas de otros módulos | Sus datos vienen de rutinas y concentración |
+| Progress recibe las sesiones de concentración como función con un tipo propio (`ProgressFocusSession`) | No importa clases del módulo focus |

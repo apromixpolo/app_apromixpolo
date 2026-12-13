@@ -1,5 +1,6 @@
-import 'package:app_apromixpolo/domain/progress_rules.dart';
 import 'package:app_apromixpolo/domain/routine_rules.dart';
+import 'package:app_apromixpolo/features/progress/entity/day_outcome.dart';
+import 'package:app_apromixpolo/features/progress/service/progress_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
