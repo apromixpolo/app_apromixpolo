@@ -23,6 +23,7 @@ final focusBlockerProvider = Provider(
 /// service receives these functions instead of importing the other module.
 final focusServiceProvider = Provider((ref) {
   final routines = ref.watch(routineRepositoryProvider);
+  final logs = ref.watch(routineLogServiceProvider);
   return FocusService(
     dao: ref.watch(focusDaoProvider),
     blocker: ref.watch(focusBlockerProvider),
@@ -45,7 +46,7 @@ final focusServiceProvider = Provider((ref) {
           ?.where((item) => item.routine.id == id)
           .firstOrNull;
       if (item != null) {
-        //await routines.setStatus(item.log.id, RoutineStatus.done);
+        await logs.setStatus(item.log.id, RoutineStatus.done);
       }
     },
   );
