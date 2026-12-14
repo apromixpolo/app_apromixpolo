@@ -45,7 +45,7 @@ final focusServiceProvider = Provider((ref) {
           ?.where((item) => item.routine.id == id)
           .firstOrNull;
       if (item != null) {
-        await routines.setStatus(item.log.id, RoutineStatus.done);
+        //await routines.setStatus(item.log.id, RoutineStatus.done);
       }
     },
   );
