@@ -48,3 +48,6 @@
 | `RoutineRepository` recibe `syncDay` como función mientras dura la migración | Evita que el repositorio dependa del servicio; se elimina en `routines-manage` |
 | `blockedPackages` pasa a `features/routines/service/blocking_rules.dart` y se elimina `domain/` | Routines ya está migrado |
 | `RoutineRepository` se reemplaza por `RoutineService` con `RoutineDao`, `SubtaskDao` y `RoutineAppDao` | Misma lógica de guardado, ahora por capas |
+| Settings se migra con `SettingDao` (BaseDao, fila id 1) y `SettingsService`; `isDarkThemeProvider` pasa a `features/settings/controller/` | Es el único dato de ajustes que se usa hoy |
+| No se crea un módulo `apps` | No tiene pantallas ni reglas propias; `usage` y `routines` acceden a la tabla `app` con sus DAOs |
+| Se elimina `data/providers/theme_provider.dart` y `data/services/` vacío | Quedaron sin uso tras la migración |

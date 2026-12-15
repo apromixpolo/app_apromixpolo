@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/providers/theme_provider.dart';
+import '../../features/settings/controller/settings_providers.dart';
 
 /// Top bar and bottom navigation shared by the four main sections.
 class HomeShell extends ConsumerWidget {
