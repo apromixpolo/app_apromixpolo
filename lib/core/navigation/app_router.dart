@@ -6,7 +6,7 @@ import '../../features/routines/boundary/pages/routine_detail_page.dart';
 import '../../features/routines/boundary/pages/routine_form_page.dart';
 import '../../features/routines/boundary/pages/routine_list_page.dart';
 import '../../features/routines/boundary/pages/today_page.dart';
-import '../../features/settings/settings_screen.dart';
+import '../../features/settings/boundary/pages/settings_page.dart';
 import '../../features/usage/boundary/pages/usage_page.dart';
 import 'home_shell.dart';
 
@@ -48,7 +48,7 @@ GoRouter createRouter() {
       ),
       GoRoute(
         path: '/settings',
-        builder: (context, state) => const SettingsScreen(),
+        builder: (context, state) => const SettingsPage(),
       ),
     ],
   );

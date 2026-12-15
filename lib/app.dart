@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
-import 'data/providers/theme_provider.dart';
+import 'features/settings/controller/settings_providers.dart';
 
 class ApromixpoloApp extends ConsumerStatefulWidget {
   const ApromixpoloApp({super.key});
