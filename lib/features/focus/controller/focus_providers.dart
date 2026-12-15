@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/platform_providers.dart';
 import '../../../data/providers/database_provider.dart';
-import '../../../data/providers/routine_providers.dart';
 import '../../../shared/routine_status.dart';
 import '../../routines/controller/routine_providers.dart';
 import '../control/focus_blocker.dart';
@@ -22,7 +21,8 @@ final focusBlockerProvider = Provider(
 /// The only place where the focus module is connected to routines: the
 /// service receives these functions instead of importing the other module.
 final focusServiceProvider = Provider((ref) {
-  final routines = ref.watch(routineRepositoryProvider);
+  final routines = ref.watch(routineServiceProvider);
+  final logs = ref.watch(routineLogServiceProvider);
   return FocusService(
     dao: ref.watch(focusDaoProvider),
     blocker: ref.watch(focusBlockerProvider),
@@ -30,7 +30,7 @@ final focusServiceProvider = Provider((ref) {
       for (final app in await routines.blockedApps(routineId))
         (packageName: app.packageName, name: app.name),
     ],
-    routineName: (id) async => (await routines.getRoutine(id)).name,
+    routineName: (id) => routines.routineName(id),
     todayRoutineName: (id) async => ref
         .read(todayRoutinesProvider)
         .value
@@ -45,7 +45,7 @@ final focusServiceProvider = Provider((ref) {
           ?.where((item) => item.routine.id == id)
           .firstOrNull;
       if (item != null) {
-        //await routines.setStatus(item.log.id, RoutineStatus.done);
+        await logs.setStatus(item.log.id, RoutineStatus.done);
       }
     },
   );

@@ -46,3 +46,5 @@
 | Routines se migra en dos ramas: registro diario (`routines-today`) y CRUD (`routines-manage`) | Cambios pequeños y fáciles de revisar |
 | `getDay` usa una consulta con join en lugar de 3 consultas por registro | Misma lógica, menos consultas |
 | `RoutineRepository` recibe `syncDay` como función mientras dura la migración | Evita que el repositorio dependa del servicio; se elimina en `routines-manage` |
+| `blockedPackages` pasa a `features/routines/service/blocking_rules.dart` y se elimina `domain/` | Routines ya está migrado |
+| `RoutineRepository` se reemplaza por `RoutineService` con `RoutineDao`, `SubtaskDao` y `RoutineAppDao` | Misma lógica de guardado, ahora por capas |

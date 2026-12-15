@@ -1,4 +1,4 @@
-import 'package:app_apromixpolo/domain/blocking_rules.dart';
+import 'package:app_apromixpolo/features/routines/service/blocking_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
