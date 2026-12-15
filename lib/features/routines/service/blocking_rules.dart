@@ -1,5 +1,4 @@
 /// Rules for pausing apps. See docs/reglas-de-negocio.md.
-/// Moves to the routines module when it is migrated.
 library;
 
 /// Packages to pause during a focus session.

@@ -3,9 +3,9 @@ import 'package:go_router/go_router.dart';
 import '../../features/focus/boundary/pages/focus_page.dart';
 import '../../features/progress/boundary/pages/progress_page.dart';
 import '../../features/routines/boundary/pages/routine_detail_page.dart';
+import '../../features/routines/boundary/pages/routine_form_page.dart';
+import '../../features/routines/boundary/pages/routine_list_page.dart';
 import '../../features/routines/boundary/pages/today_page.dart';
-import '../../features/routines/routine_form_screen.dart';
-import '../../features/routines/routine_list_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/usage/boundary/pages/usage_page.dart';
 import 'home_shell.dart';
@@ -34,15 +34,15 @@ GoRouter createRouter() {
       ),
       GoRoute(
         path: '/routines',
-        builder: (context, state) => const RoutineListScreen(),
+        builder: (context, state) => const RoutineListPage(),
       ),
       GoRoute(
         path: '/routines/new',
-        builder: (context, state) => const RoutineFormScreen(),
+        builder: (context, state) => const RoutineFormPage(),
       ),
       GoRoute(
         path: '/routines/:id/edit',
-        builder: (context, state) => RoutineFormScreen(
+        builder: (context, state) => RoutineFormPage(
           routineId: int.parse(state.pathParameters['id']!),
         ),
       ),

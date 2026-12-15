@@ -44,7 +44,7 @@ Ya migrados: `focus`, `usage` y `progress`. `focus` es el ejemplo a seguir:
 - El puente con Android (`UsageService`, `InstalledApp`) está en `core/platform/` porque lo usan varios módulos.
 - `progress` es de solo lectura: las sesiones de concentración entran al service como una función con un tipo propio (`ProgressFocusSession`).
 - `usage` no extiende `BaseDao` (su tabla tiene clave compuesta): usa `guardDb` para reportar errores igual.
-- `routines` se migra en dos ramas. Primera (`routines-today`): el registro diario (`RoutineLogService`, pantalla Hoy y detalle). `RoutineRepository` queda temporalmente con el CRUD y recibe `syncDay` como función; se elimina en la segunda rama (`routines-manage`).
+- `routines` se migra en dos ramas. Primera (`routines-today`): el registro diario (`RoutineLogService`, pantalla Hoy y detalle). Segunda (`routines-manage`): `RoutineService` (crear, editar, desactivar, apps vinculadas y apps bloqueadas), formulario y lista divididos en widgets y diálogos. `RoutineRepository` y `domain/` desaparecen; `RoutineService` recibe `syncDay` como función.
 - `lib/shared/` guarda lo que usan varios módulos: `RoutineStatus`, `dateKey` y los textos comunes (`labels.dart`).
 
 ## Librerías

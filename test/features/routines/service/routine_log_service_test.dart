@@ -1,10 +1,12 @@
 import 'package:app_apromixpolo/data/database/app_database.dart';
-import 'package:app_apromixpolo/data/repositories/routine_repository.dart';
+import 'package:app_apromixpolo/features/routines/control/routine_app_dao.dart';
 import 'package:app_apromixpolo/features/routines/control/routine_dao.dart';
 import 'package:app_apromixpolo/features/routines/control/routine_log_dao.dart';
 import 'package:app_apromixpolo/features/routines/control/subtask_dao.dart';
 import 'package:app_apromixpolo/features/routines/entity/board_column.dart';
+import 'package:app_apromixpolo/features/routines/entity/routine_draft.dart';
 import 'package:app_apromixpolo/features/routines/service/routine_log_service.dart';
+import 'package:app_apromixpolo/features/routines/service/routine_service.dart';
 import 'package:app_apromixpolo/shared/routine_status.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,19 +14,26 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   late AppDatabase database;
   late RoutineLogService service;
-  late RoutineRepository repository;
+  late RoutineService repository;
   // A Monday.
   final monday = DateTime(2026, 12, 7);
   final tuesday = DateTime(2026, 12, 8);
 
   setUp(() {
     database = AppDatabase(NativeDatabase.memory());
+    final routines = RoutineDao(database);
+    final subtasks = SubtaskDao(database);
     service = RoutineLogService(
       logs: RoutineLogDao(database),
-      routines: RoutineDao(database),
-      subtasks: SubtaskDao(database),
+      routines: routines,
+      subtasks: subtasks,
     );
-    repository = RoutineRepository(database, syncDay: service.syncDay);
+    repository = RoutineService(
+      routines: routines,
+      subtasks: subtasks,
+      appLinks: RoutineAppDao(database),
+      syncDay: service.syncDay,
+    );
   });
   tearDown(() => database.close());
 

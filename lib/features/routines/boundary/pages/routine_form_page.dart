@@ -1,0 +1,334 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/platform/platform_providers.dart';
+import '../../../../core/platform/usage_service.dart';
+import '../../../../core/widgets/section_card.dart';
+import '../../../../data/database/app_database.dart';
+import '../../controller/routine_providers.dart';
+import '../../entity/routine_draft.dart';
+import '../../service/routine_rules.dart';
+import '../dialogs/app_picker_sheet.dart';
+import '../dialogs/delete_routine_dialog.dart';
+import '../widgets/routine_apps_section.dart';
+import '../widgets/routine_form_minimum_card.dart';
+import '../widgets/routine_form_schedule_card.dart';
+import '../widgets/routine_priority_selector.dart';
+import '../widgets/routine_subtasks_editor.dart';
+import '../widgets/subtask_field.dart';
+
+class RoutineFormPage extends ConsumerStatefulWidget {
+  const RoutineFormPage({super.key, this.routineId});
+
+  /// Null when creating a routine.
+  final int? routineId;
+
+  @override
+  ConsumerState<RoutineFormPage> createState() => _RoutineFormPageState();
+}
+
+class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _reason = TextEditingController();
+  final _minimum = TextEditingController();
+  final List<SubtaskField> _subtasks = [];
+  Set<int> _weekdays = {1, 2, 3, 4, 5};
+  int _priority = 2;
+  String? _time;
+  bool _autoStart = false;
+  bool _loading = false;
+  bool _saving = false;
+  final Map<String, InstalledApp> _helps = {};
+  final Map<String, InstalledApp> _distracts = {};
+  final Set<String> _exceptions = {};
+  String? _askingException;
+  List<AppData> _blacklist = [];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.routineId != null) _load(widget.routineId!);
+    _loadBlacklist();
+  }
+
+  Future<void> _loadBlacklist() async {
+    final apps = await ref.read(routineEditActionsProvider).blacklistedApps();
+    if (mounted) setState(() => _blacklist = apps);
+  }
+
+  Future<void> _addApp({required bool helps}) async {
+    final installed = await ref.read(installedAppsProvider.future);
+    if (!mounted) return;
+    final taken = {
+      ..._helps.keys,
+      ..._distracts.keys,
+      ..._blacklist.map((a) => a.packageName),
+    };
+    final picked = await showAppPicker(
+      context,
+      title: helps ? 'Apps que ayudan' : 'Apps que distraen',
+      apps: installed.where((a) => !taken.contains(a.packageName)).toList(),
+    );
+    if (picked == null || picked.isEmpty) return;
+    setState(() {
+      for (final app in picked) {
+        (helps ? _helps : _distracts)[app.packageName] = app;
+      }
+    });
+  }
+
+  Future<void> _load(int id) async {
+    _loading = true;
+    final data = await ref.read(routineEditActionsProvider).load(id);
+    final routine = data.routine;
+    final subtasks = data.subtasks;
+    final links = data.links;
+    if (!mounted) return;
+    setState(() {
+      _name.text = routine.name;
+      _reason.text = routine.reason ?? '';
+      _minimum.text = routine.minimumVersion ?? '';
+      _weekdays = parseWeekdays(routine.weekdays);
+      _priority = routine.priority;
+      _time = routine.time;
+      _autoStart = routine.autoStart == 1;
+      _subtasks.addAll(
+        subtasks.map((s) => SubtaskField(id: s.id, name: s.name)),
+      );
+      for (final link in links) {
+        final app = InstalledApp(
+          packageName: link.app.packageName,
+          name: link.app.name,
+        );
+        switch (link.classification) {
+          case 'helps':
+            _helps[app.packageName] = app;
+          case 'distracts':
+            _distracts[app.packageName] = app;
+          default:
+            _exceptions.add(app.packageName);
+        }
+      }
+      _loading = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _reason.dispose();
+    _minimum.dispose();
+    for (final field in _subtasks) {
+      field.controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pickTime() async {
+    final parts = _time?.split(':');
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: parts == null
+          ? TimeOfDay.now()
+          : TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
+    );
+    if (picked == null || !mounted) return;
+    setState(
+      () => _time =
+          '${picked.hour.toString().padLeft(2, '0')}:'
+          '${picked.minute.toString().padLeft(2, '0')}',
+    );
+  }
+
+  void _showMessage(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  String? _optional(TextEditingController controller) {
+    final text = controller.text.trim();
+    return text.isEmpty ? null : text;
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (_weekdays.isEmpty) return _showMessage('Elige al menos un día.');
+    if (_autoStart && _time == null) {
+      return _showMessage('La activación automática necesita una hora.');
+    }
+
+    setState(() => _saving = true);
+    await ref.read(routineEditActionsProvider).save(
+          RoutineDraft(
+            id: widget.routineId,
+            name: _name.text.trim(),
+            reason: _optional(_reason),
+            priority: _priority,
+            weekdays: _weekdays,
+            time: _time,
+            minimumVersion: _optional(_minimum),
+            autoStart: _autoStart,
+            subtasks: [
+              for (final field in _subtasks)
+                if (field.controller.text.trim().isNotEmpty)
+                  SubtaskDraft(
+                    id: field.id,
+                    name: field.controller.text.trim(),
+                  ),
+            ],
+            apps: [
+              for (final app in _helps.values)
+                AppLinkDraft(
+                  packageName: app.packageName,
+                  name: app.name,
+                  classification: 'helps',
+                ),
+              for (final app in _distracts.values)
+                AppLinkDraft(
+                  packageName: app.packageName,
+                  name: app.name,
+                  classification: 'distracts',
+                ),
+              for (final app in _blacklist)
+                if (_exceptions.contains(app.packageName))
+                  AppLinkDraft(
+                    packageName: app.packageName,
+                    name: app.name,
+                    classification: 'exception',
+                  ),
+            ],
+          ),
+        );
+    if (mounted) context.pop();
+  }
+
+  Future<void> _delete() async {
+    if (!await confirmDeleteRoutine(context) || !mounted) return;
+    await ref.read(routineEditActionsProvider).delete(widget.routineId!);
+    if (mounted) context.go('/today');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final editing = widget.routineId != null;
+    final title = Theme.of(context).textTheme.titleMedium;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(editing ? 'Editar rutina' : 'Crear rutina'),
+        actions: [
+          const Padding(
+            padding: EdgeInsets.only(right: 8),
+            child: Tag(icon: Icons.psychology, label: 'B = MAP'),
+          ),
+          if (editing)
+            IconButton(
+              icon: const Icon(Icons.delete),
+              tooltip: 'Eliminar',
+              onPressed: _delete,
+            ),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton.icon(
+            onPressed: _saving || _loading ? null : _save,
+            icon: const Icon(Icons.check),
+            label: const Text('Guardar rutina'),
+          ),
+        ),
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : Form(
+              key: _formKey,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [
+                    Text('Nombre de la rutina', style: title),
+                    TextFormField(
+                      controller: _name,
+                      decoration: const InputDecoration(
+                        hintText: 'Ej. Escribir 10 minutos al despertar',
+                      ),
+                      validator: (value) => (value ?? '').trim().isEmpty
+                          ? 'Escribe un nombre'
+                          : null,
+                    ),
+                    Text('Motivo personal', style: title),
+                    TextFormField(
+                      controller: _reason,
+                      minLines: 2,
+                      maxLines: 4,
+                      decoration: const InputDecoration(
+                        hintText: '¿Por qué importa esto para tu vida?',
+                      ),
+                    ),
+                    RoutineFormScheduleCard(
+                      weekdays: _weekdays,
+                      autoStart: _autoStart,
+                      time: _time,
+                      onWeekdayChanged: (day, selected) => setState(
+                        () => selected
+                            ? _weekdays.add(day)
+                            : _weekdays.remove(day),
+                      ),
+                      onAutoStartChanged: (value) =>
+                          setState(() => _autoStart = value),
+                      onPickTime: _pickTime,
+                    ),
+                    Text('Prioridad y reto de recuperación', style: title),
+                    RoutinePrioritySelector(
+                      priority: _priority,
+                      onChanged: (value) => setState(() => _priority = value),
+                    ),
+                    RoutineFormMinimumCard(
+                      controller: _minimum,
+                      titleStyle: title,
+                    ),
+                    RoutineSubtasksEditor(
+                      fields: _subtasks,
+                      titleStyle: title,
+                      onAdd: () =>
+                          setState(() => _subtasks.add(SubtaskField())),
+                      onRemove: (field) {
+                        setState(() => _subtasks.remove(field));
+                        WidgetsBinding.instance.addPostFrameCallback(
+                          (_) => field.controller.dispose(),
+                        );
+                      },
+                    ),
+                    RoutineAppsSection(
+                      titleStyle: title,
+                      helps: _helps,
+                      distracts: _distracts,
+                      blacklist: _blacklist,
+                      exceptions: _exceptions,
+                      askingException: _askingException,
+                      onAddHelps: () => _addApp(helps: true),
+                      onAddDistracts: () => _addApp(helps: false),
+                      onRemoveHelps: (package) =>
+                          setState(() => _helps.remove(package)),
+                      onRemoveDistracts: (package) =>
+                          setState(() => _distracts.remove(package)),
+                      onAskException: (package) =>
+                          setState(() => _askingException = package),
+                      onAllowException: (package) => setState(() {
+                        _exceptions.add(package);
+                        _askingException = null;
+                      }),
+                      onRemoveException: (package) =>
+                          setState(() => _exceptions.remove(package)),
+                      onCancelException: () =>
+                          setState(() => _askingException = null),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
+}
