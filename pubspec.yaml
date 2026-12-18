@@ -64,6 +64,38 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Fonts of the design system (SIL Open Font License, see assets/fonts).
+  # They are variable fonts, so each weight uses the same file.
+  fonts:
+    - family: AfacadFlux
+      fonts:
+        - asset: assets/fonts/AfacadFlux.ttf
+          weight: 400
+        - asset: assets/fonts/AfacadFlux.ttf
+          weight: 500
+        - asset: assets/fonts/AfacadFlux.ttf
+          weight: 600
+        - asset: assets/fonts/AfacadFlux.ttf
+          weight: 700
+    - family: InstrumentSans
+      fonts:
+        - asset: assets/fonts/InstrumentSans.ttf
+          weight: 400
+        - asset: assets/fonts/InstrumentSans.ttf
+          weight: 500
+        - asset: assets/fonts/InstrumentSans.ttf
+          weight: 600
+        - asset: assets/fonts/InstrumentSans.ttf
+          weight: 700
+    - family: SourceCodePro
+      fonts:
+        - asset: assets/fonts/SourceCodePro.ttf
+          weight: 400
+        - asset: assets/fonts/SourceCodePro.ttf
+          weight: 500
+        - asset: assets/fonts/SourceCodePro.ttf
+          weight: 600
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
