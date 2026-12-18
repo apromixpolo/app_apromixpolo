@@ -51,3 +51,6 @@
 | Settings se migra con `SettingDao` (BaseDao, fila id 1) y `SettingsService`; `isDarkThemeProvider` pasa a `features/settings/controller/` | Es el único dato de ajustes que se usa hoy |
 | No se crea un módulo `apps` | No tiene pantallas ni reglas propias; `usage` y `routines` acceden a la tabla `app` con sus DAOs |
 | Se elimina `data/providers/theme_provider.dart` y `data/services/` vacío | Quedaron sin uso tras la migración |
+| El sistema de diseño (negro + verde bosque) manda sobre la paleta "Azul Noche" del mapa de navegación | Las 11 vistas del PDF usan el verde |
+| Las fuentes Afacad Flux, Instrument Sans y Source Code Pro se incluyen en `assets/fonts/` | Licencia SIL OFL; son variables, cada peso usa el mismo archivo |
+| Las pantallas se rehacen una por rama (`feature/ui-*`); lo que necesita reglas nuevas se aprueba antes | Plan en `docs/plan-pantallas.md` |

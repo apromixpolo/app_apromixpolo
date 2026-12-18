@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/settings/controller/settings_providers.dart';
+import '../theme/app_theme.dart';
 
 /// Top bar and bottom navigation shared by the four main sections.
 class HomeShell extends ConsumerWidget {
@@ -24,27 +25,30 @@ class HomeShell extends ConsumerWidget {
               backgroundColor: scheme.primaryContainer,
               child: Icon(Icons.wb_twilight, color: scheme.onPrimaryContainer),
             ),
-            const Flexible(
+            Flexible(
               child: Text(
                 'apromixpolo',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.headlineMedium,
               ),
             ),
           ],
         ),
         actions: [
-          IconButton(
+          IconButton.filledTonal(
+            style: _circleStyle(scheme),
             icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
             tooltip: 'Cambiar tema',
             onPressed: () => ref.read(setDarkThemeProvider)(!isDark),
           ),
-          IconButton(
+          IconButton.filledTonal(
+            style: _circleStyle(scheme),
             icon: const Icon(Icons.settings),
             tooltip: 'Ajustes',
             onPressed: () => context.push('/settings'),
           ),
+          const SizedBox(width: AppSpacing.sm),
         ],
       ),
       body: shell,
@@ -69,4 +73,10 @@ class HomeShell extends ConsumerWidget {
       ),
     );
   }
+
+  ButtonStyle _circleStyle(ColorScheme scheme) => IconButton.styleFrom(
+        backgroundColor: scheme.surfaceContainerHigh,
+        foregroundColor: scheme.onSurface,
+        minimumSize: const Size.square(AppSpacing.touchTarget),
+      );
 }
