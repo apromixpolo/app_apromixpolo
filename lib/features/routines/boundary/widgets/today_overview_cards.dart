@@ -30,7 +30,11 @@ class TodayOverviewCards extends StatelessWidget {
       spacing: AppSpacing.md,
       children: [
         _pair(
-          TodayStreakCard(streak: overview.streak, recent: overview.recent),
+          TodayStreakCard(
+            streak: overview.streak,
+            recent: overview.recent,
+            today: DateTime.now(),
+          ),
           TodayNextRoutineCard(items: items, next: next, onOpen: onOpen),
         ),
         _pair(

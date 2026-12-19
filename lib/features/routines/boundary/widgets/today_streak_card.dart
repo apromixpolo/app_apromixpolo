@@ -9,10 +9,14 @@ class TodayStreakCard extends StatelessWidget {
     super.key,
     required this.streak,
     required this.recent,
+    required this.today,
   });
 
   final int streak;
   final List<StreakDay?> recent;
+
+  /// Date of the last cell. Days of other months are drawn lighter.
+  final DateTime today;
 
   static const _columns = 8;
 
@@ -51,16 +55,33 @@ class TodayStreakCard extends StatelessWidget {
     if (index >= recent.length) return const SizedBox.shrink();
     return AspectRatio(
       aspectRatio: 1,
-      child: _dot(scheme, recent[index], isToday: index == recent.length - 1),
+      child: _dot(
+        scheme,
+        recent[index],
+        isToday: index == recent.length - 1,
+        inMonth: _dateOf(index).month == today.month,
+      ),
     );
   }
 
-  Widget _dot(ColorScheme scheme, StreakDay? day, {required bool isToday}) {
+  DateTime _dateOf(int index) => DateTime(
+        today.year,
+        today.month,
+        today.day - (recent.length - 1 - index),
+      );
+
+  Widget _dot(
+    ColorScheme scheme,
+    StreakDay? day, {
+    required bool isToday,
+    required bool inMonth,
+  }) {
     final color = switch (day) {
       StreakDay.complete => scheme.primary,
       StreakDay.minimum => scheme.secondary,
       StreakDay.missed => scheme.errorContainer,
-      null => scheme.surfaceContainerHighest,
+      // Empty days: a green tint for this month, a lighter one before it.
+      null => scheme.primary.withValues(alpha: inMonth ? 0.28 : 0.1),
     };
     return Container(
       decoration: BoxDecoration(
