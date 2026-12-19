@@ -13,9 +13,9 @@ class UsageSplitBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     if (totals.total == 0) {
       return ClipRRect(
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(999),
         child: SizedBox(
-          height: 8,
+          height: 10,
           child: ColoredBox(color: scheme.surfaceContainerHighest),
         ),
       );
@@ -24,9 +24,9 @@ class UsageSplitBar extends StatelessWidget {
         ? const SizedBox.shrink()
         : Expanded(flex: minutes, child: ColoredBox(color: color));
     return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(999),
       child: SizedBox(
-        height: 8,
+        height: 10,
         child: Row(
           children: [
             part(totals.helps, scheme.primary),

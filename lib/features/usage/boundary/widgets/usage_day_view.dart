@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/pill_tabs.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../shared/labels.dart';
 import '../../controller/usage_providers.dart';
@@ -44,17 +46,25 @@ class _DayContent extends ConsumerWidget {
         .read(usageStatsServiceProvider)
         .filterApps(summary.apps, filter);
 
+    final scheme = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
+            spacing: AppSpacing.md,
             children: [
               Row(
                 children: [
-                  Expanded(child: Text(date == today ? 'Total hoy' : 'Total')),
+                  Expanded(
+                    child: Text(
+                      date == today ? 'Total hoy' : 'Total',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
                   if (summary.before > 0)
                     Tag(
                       icon: summary.diff <= 0
@@ -67,65 +77,85 @@ class _DayContent extends ConsumerWidget {
               ),
               Text(
                 formatMinutes(totals.total),
-                style: theme.textTheme.displaySmall,
+                style: AppNumbers.metric.copyWith(color: scheme.onSurface),
               ),
               UsageSplitBar(totals: totals),
               Row(
-                spacing: 8,
+                spacing: AppSpacing.sm,
                 children: [
-                  UsageTotalTile(Icons.thumb_up, 'Ayudan', totals.helps),
-                  UsageTotalTile(Icons.block, 'Distraen', totals.distracts),
-                  UsageTotalTile(Icons.apps, 'Otras', totals.other),
+                  UsageTotalTile(
+                    Icons.thumb_up,
+                    'Ayudan',
+                    totals.helps,
+                    color: scheme.primary,
+                  ),
+                  UsageTotalTile(
+                    Icons.block,
+                    'Distraen',
+                    totals.distracts,
+                    color: scheme.secondary,
+                  ),
+                  UsageTotalTile(
+                    Icons.apps,
+                    'Otras',
+                    totals.other,
+                    color: scheme.outline,
+                  ),
                 ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.xl),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           children: [
             Expanded(
-              child: Text(
-                'Por aplicación',
-                style: theme.textTheme.titleMedium,
+              child: Text('Por aplicación', style: theme.textTheme.titleLarge),
+            ),
+            Text(
+              'Clasificación por rutina',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
               ),
             ),
-            const Text('Clasificación por rutina'),
           ],
         ),
-        const SizedBox(height: 8),
-        SegmentedButton<UsageFilter>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
+        const SizedBox(height: AppSpacing.md),
+        PillTabs<UsageFilter>(
+          tabs: [
+            PillTab(
               value: UsageFilter.all,
-              label: Text('Todas (${summary.apps.length})'),
+              label: 'Todas (${summary.apps.length})',
             ),
-            ButtonSegment(
+            PillTab(
               value: UsageFilter.helps,
-              label: Text('Ayudan (${summary.helpsCount})'),
+              label: 'Ayudan (${summary.helpsCount})',
             ),
-            ButtonSegment(
+            PillTab(
               value: UsageFilter.distracts,
-              label: Text('Distraen (${summary.distractsCount})'),
+              label: 'Distraen (${summary.distractsCount})',
             ),
           ],
-          selected: {filter},
-          onSelectionChanged: (v) =>
-              ref.read(usageViewProvider.notifier).setFilter(v.first),
+          selected: filter,
+          onSelected: ref.read(usageViewProvider.notifier).setFilter,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.md),
         if (summary.apps.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(24),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.xl),
             child: Text(
               'No hay uso registrado este día.',
               textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ),
         for (final usage in shown)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: UsageAppTile(
               usage: usage,
               longest: summary.longest,

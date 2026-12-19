@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../shared/labels.dart';
 import '../../controller/usage_view_controller.dart';
@@ -29,23 +30,32 @@ class _WeekCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final highest = summary.highest;
 
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+        spacing: AppSpacing.lg,
         children: [
           Row(
             children: [
-              const Expanded(child: Text('Uso diario de la semana')),
-              Text('Prom. ${formatMinutes(summary.average)}'),
+              Expanded(
+                child: Text(
+                  'Uso diario de la semana',
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+              Text(
+                'Prom. ${formatMinutes(summary.average)}',
+                style: AppNumbers.small.copyWith(color: scheme.primary),
+              ),
             ],
           ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: 8,
+            spacing: AppSpacing.sm,
             children: [
               for (final (i, t) in summary.days.indexed)
                 Expanded(
@@ -75,18 +85,23 @@ class _WeekCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Text(weekdayLabels[i + 1]!),
+                        Text(
+                          weekdayLabels[i + 1]!,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ),
             ],
           ),
-          const Wrap(
-            spacing: 16,
+          Wrap(
+            spacing: AppSpacing.lg,
             children: [
-              Text('▮ Ayudan'),
-              Text('▮ Distraen y otras'),
+              _Legend(Icons.thumb_up, 'Ayudan', scheme.primary),
+              _Legend(Icons.block, 'Distraen y otras', scheme.secondary),
             ],
           ),
         ],
@@ -98,5 +113,23 @@ class _WeekCard extends StatelessWidget {
         width: double.infinity,
         height: _barHeight * minutes / highest,
         child: ColoredBox(color: color),
+      );
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend(this.icon, this.label, this.color);
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.xs,
+        children: [
+          Icon(icon, size: 16, color: color),
+          Text(label, style: Theme.of(context).textTheme.labelMedium),
+        ],
       );
 }

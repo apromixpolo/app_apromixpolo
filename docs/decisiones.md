@@ -74,3 +74,4 @@
 | Los modos de Concentración usan `PillTabs` (con `enabled`) en lugar de `SegmentedButton` | Igual que el diseño; siguen bloqueados mientras hay una sesión activa |
 | En Progreso, "Esta semana" muestra un círculo por día (completa, mínima, no cumplida, sin datos); la leyenda incluye "Reto" pero aún no se pinta ningún día como reto | Los retos de recuperación llegan con `feature/streak-challenges`; el diseño ya los muestra en la leyenda |
 | Se quitó el anuncio "Patrocinado" de Progreso | Decisión del dueño: se habla de anuncios más adelante |
+| En Uso se quitó el anuncio "Patrocinado" y el filtro y el cambio Día/Semana usan `PillTabs` | Igual que el diseño; los anuncios se tratarán más adelante |

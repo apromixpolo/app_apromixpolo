@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/pill_tabs.dart';
 import '../../controller/usage_view_controller.dart';
 import 'usage_labels.dart';
 
@@ -22,16 +24,18 @@ class UsagePeriodControls extends ConsumerWidget {
     );
     final controller = ref.read(usageViewProvider.notifier);
     return Row(
-      spacing: 8,
+      spacing: AppSpacing.sm,
       children: [
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: false, label: Text('Día')),
-            ButtonSegment(value: true, label: Text('Semana')),
-          ],
-          selected: {week},
-          onSelectionChanged: (v) => controller.setWeek(v.first),
+        SizedBox(
+          width: 180,
+          child: PillTabs<bool>(
+            tabs: const [
+              PillTab(value: false, label: 'Día'),
+              PillTab(value: true, label: 'Semana'),
+            ],
+            selected: week,
+            onSelected: controller.setWeek,
+          ),
         ),
         Expanded(
           child: Row(
@@ -42,7 +46,10 @@ class UsagePeriodControls extends ConsumerWidget {
                 tooltip: week ? 'Semana anterior' : 'Día anterior',
                 onPressed: () => controller.move(-1),
               ),
-              Text(usagePeriodLabel(date: date, today: today, week: week)),
+              Text(
+                usagePeriodLabel(date: date, today: today, week: week),
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
               IconButton(
                 icon: const Icon(Icons.chevron_right),
                 tooltip: week ? 'Semana siguiente' : 'Día siguiente',

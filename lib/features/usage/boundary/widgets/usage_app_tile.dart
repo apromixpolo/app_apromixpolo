@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../shared/labels.dart';
@@ -35,10 +36,10 @@ class UsageAppTile extends StatelessWidget {
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        spacing: AppSpacing.md,
         children: [
           Row(
-            spacing: 12,
+            spacing: AppSpacing.md,
             children: [
               AppIcon(
                 packageName: usage.app.packageName,
@@ -54,18 +55,28 @@ class UsageAppTile extends StatelessWidget {
                       usage.blacklisted ? '$routine · Lista negra' : routine,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
-              Text(formatMinutes(usage.minutes)),
+              Text(formatMinutes(usage.minutes), style: AppNumbers.small),
             ],
           ),
           Row(
-            spacing: 12,
+            spacing: AppSpacing.md,
             children: [
               Expanded(
-                child: LinearProgressIndicator(value: usage.minutes / longest),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: usage.minutes / longest,
+                    minHeight: 8,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  ),
+                ),
               ),
               Tag(icon: icon, label: label),
             ],

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/page_title.dart';
 import '../../controller/usage_view_controller.dart';
 import '../widgets/usage_access_badge.dart';
 import '../widgets/usage_body.dart';
@@ -37,36 +39,20 @@ class _UsagePageState extends ConsumerState<UsagePage> {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.pageMargin,
+        AppSpacing.sm,
+        AppSpacing.pageMargin,
+        AppSpacing.xl,
+      ),
       children: const [
-        _Header(),
-        SizedBox(height: 16),
+        PageTitle(title: 'Uso', subtitle: 'Tiempo de pantalla hoy'),
+        SizedBox(height: AppSpacing.lg),
         UsagePeriodControls(),
-        SizedBox(height: 12),
+        SizedBox(height: AppSpacing.lg),
         UsagePermissionCard(),
         UsageBody(),
         UsageAccessBadge(),
-      ],
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Uso',
-          style: Theme.of(context)
-              .textTheme
-              .headlineMedium
-              ?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        const Text('Tiempo de pantalla hoy'),
       ],
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../shared/labels.dart';
 import '../../controller/usage_view_controller.dart';
@@ -21,11 +22,11 @@ class UsageAppSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+        spacing: AppSpacing.lg,
         children: [
           Row(
             spacing: 12,
@@ -43,7 +44,12 @@ class UsageAppSheet extends ConsumerWidget {
               ),
             ],
           ),
-          Text('${formatMinutes(usage.minutes)} este día'),
+          Text(
+            '${formatMinutes(usage.minutes)} este día',
+            style: AppNumbers.small.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
           if (usage.blacklisted)
             const Text(
               'Está en tu lista negra. Para quitarla necesitarás '
