@@ -72,3 +72,5 @@
 | El detalle muestra las apps que ayudan y las que distraen (lista negra menos excepciones) como chips con su icono | Igual que el diseño |
 | En Concentración no se muestran aún las apps opcionales ("+ Reddit", "+ WhatsApp") ni la emoción y el número de pomodoro en los registros | El diseño las muestra, pero requieren elegir apps en sesión libre y guardar emoción; quedan para una rama aparte |
 | Los modos de Concentración usan `PillTabs` (con `enabled`) en lugar de `SegmentedButton` | Igual que el diseño; siguen bloqueados mientras hay una sesión activa |
+| En Progreso, "Esta semana" muestra un círculo por día (completa, mínima, no cumplida, sin datos); la leyenda incluye "Reto" pero aún no se pinta ningún día como reto | Los retos de recuperación llegan con `feature/streak-challenges`; el diseño ya los muestra en la leyenda |
+| Se quitó el anuncio "Patrocinado" de Progreso | Decisión del dueño: se habla de anuncios más adelante |

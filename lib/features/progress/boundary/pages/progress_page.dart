@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/page_title.dart';
 import '../widgets/progress_body.dart';
 import '../widgets/progress_tab_selector.dart';
 
@@ -11,34 +13,18 @@ class ProgressPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.pageMargin,
+        AppSpacing.sm,
+        AppSpacing.pageMargin,
+        AppSpacing.xl,
+      ),
       children: const [
-        _Header(),
-        SizedBox(height: 16),
+        PageTitle(title: 'Progreso', subtitle: 'Constancia y línea de tiempo'),
+        SizedBox(height: AppSpacing.lg),
         ProgressTabSelector(),
-        SizedBox(height: 12),
+        SizedBox(height: AppSpacing.lg),
         ProgressBody(),
-      ],
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Progreso',
-          style: Theme.of(context)
-              .textTheme
-              .headlineMedium
-              ?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        const Text('Constancia y línea de tiempo'),
       ],
     );
   }

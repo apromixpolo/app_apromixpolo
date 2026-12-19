@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../entity/timeline_entry.dart';
 import 'progress_timeline_tile.dart';
 
@@ -26,7 +27,7 @@ class ProgressTimelineView extends StatelessWidget {
       children: [
         for (final entry in entries)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: ProgressTimelineTile(entry: entry, now: now),
           ),
       ],

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../entity/progress_summary.dart';
 
@@ -12,11 +13,12 @@ class ProgressStreakCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final days = summary.currentStreak;
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        spacing: AppSpacing.md,
         children: [
           Row(
             children: [
@@ -24,32 +26,39 @@ class ProgressStreakCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Racha de constancia'),
+                    Text(
+                      'Racha de constancia',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                     Text(
                       '$days ${days == 1 ? 'día' : 'días'}',
-                      style: theme.textTheme.headlineMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: AppNumbers.metric.copyWith(
+                        color: scheme.onSurface,
+                      ),
                     ),
                   ],
                 ),
               ),
-              CircleAvatar(
-                backgroundColor: theme.colorScheme.primaryContainer,
-                child: Icon(
-                  Icons.local_fire_department,
-                  color: theme.colorScheme.onPrimaryContainer,
-                ),
+              Icon(
+                Icons.local_fire_department,
+                size: 40,
+                color: scheme.primary,
               ),
             ],
           ),
           Text(
             summary.monthTotal == 0
                 ? 'Aún no hay días con rutinas.'
-                : '${summary.monthDone} de ${summary.monthTotal} días '
-                    'cumplidos. La versión mínima cuenta.',
+                : '${summary.monthDone} de ${summary.monthTotal} días con '
+                    'avance o versión mínima.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
           ),
-          const Divider(),
           Row(
+            spacing: AppSpacing.md,
             children: [
               Expanded(
                 child: _Figure('Mejor racha', '${summary.bestStreak} días'),
@@ -75,11 +84,26 @@ class _Figure extends StatelessWidget {
   final String value;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppShapes.field),
+      ),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label),
-          Text(value, style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            label,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          Text(value, style: AppNumbers.small.copyWith(fontSize: 20)),
         ],
-      );
+      ),
+    );
+  }
 }

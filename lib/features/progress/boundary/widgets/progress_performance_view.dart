@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../entity/progress_data.dart';
 import 'progress_focus_card.dart';
 import 'progress_streak_card.dart';
@@ -16,7 +17,7 @@ class ProgressPerformanceView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
+      spacing: AppSpacing.lg,
       children: [
         ProgressStreakCard(summary: data.summary),
         ProgressWeekCard(summary: data.summary),

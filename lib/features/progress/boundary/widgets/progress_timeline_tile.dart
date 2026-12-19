@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../shared/routine_status.dart';
 import '../../../../shared/labels.dart';
@@ -31,7 +32,7 @@ class ProgressTimelineTile extends StatelessWidget {
     return SectionCard(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
+        spacing: AppSpacing.md,
         children: [
           Icon(icon, color: theme.colorScheme.primary),
           Expanded(
@@ -41,8 +42,15 @@ class ProgressTimelineTile extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text(title)),
-                    Text(relativeDate(entry.date, now)),
+                    Expanded(
+                      child: Text(title, style: theme.textTheme.labelLarge),
+                    ),
+                    Text(
+                      relativeDate(entry.date, now),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
                 Text(entry.routineName, style: theme.textTheme.titleMedium),
