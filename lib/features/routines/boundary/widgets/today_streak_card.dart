@@ -4,7 +4,7 @@ import '../../entity/streak_day.dart';
 import '../../service/today_rules.dart';
 import 'today_overview_cards.dart';
 
-/// Streak in days and a grid of the last weeks, Monday to Sunday.
+/// Streak in days and a calendar of the current month, Monday to Sunday.
 class TodayStreakCard extends StatelessWidget {
   const TodayStreakCard({
     super.key,
@@ -36,7 +36,7 @@ class TodayStreakCard extends StatelessWidget {
       ),
       children: [
         Semantics(
-          label: 'Últimas semanas: racha de $streak',
+          label: 'Mes actual: racha de $streak',
           child: Column(
             spacing: 5,
             children: [
@@ -55,7 +55,7 @@ class TodayStreakCard extends StatelessWidget {
                     ),
                 ],
               ),
-              for (var week = 0; week < streakGridWeeks; week++)
+              for (var week = 0; week < dates.length ~/ 7; week++)
                 Row(
                   spacing: 5,
                   children: [
