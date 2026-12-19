@@ -17,6 +17,11 @@ final isDarkThemeProvider = StreamProvider<bool>(
   (ref) => ref.watch(settingsServiceProvider).watchIsDark(),
 );
 
+/// Shared daily limit of the blacklisted apps, in minutes.
+final dailyLimitMinutesProvider = StreamProvider<int>(
+  (ref) => ref.watch(settingsServiceProvider).watchDailyLimit(),
+);
+
 final setDarkThemeProvider = Provider(
   (ref) => ref.watch(settingsServiceProvider).setDark,
 );

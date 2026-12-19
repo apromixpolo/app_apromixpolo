@@ -10,6 +10,10 @@ class SettingsService {
   Stream<bool> watchIsDark() =>
       _dao.watchSettings().map((s) => s.theme == 'dark');
 
+  /// Shared daily limit, in minutes, for the blacklisted apps.
+  Stream<int> watchDailyLimit() =>
+      _dao.watchSettings().map((s) => s.dailyLimitMinutes);
+
   Future<void> setDark(bool dark) =>
       _dao.setTheme(dark ? 'dark' : 'light');
 }

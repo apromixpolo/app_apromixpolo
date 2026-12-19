@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/page_title.dart';
 import '../../../../shared/labels.dart';
 import '../../controller/routine_providers.dart';
+import '../../controller/today_overview_providers.dart';
 import '../../controller/today_view_controller.dart';
 import 'today_column_selector.dart';
+import 'today_overview_cards.dart';
 import 'today_routine_list.dart';
-import 'today_summary.dart';
 
 /// Loading, error or the board of today.
 class TodayBody extends ConsumerWidget {
@@ -19,30 +22,29 @@ class TodayBody extends ConsumerWidget {
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => Center(child: Text('Error: $error')),
           data: (items) => ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pageMargin,
+              AppSpacing.sm,
+              AppSpacing.pageMargin,
+              96,
+            ),
             children: [
-              Text(
-                'Hoy',
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              Text(spanishDate(DateTime.now())),
-              const SizedBox(height: 16),
-              TodaySummary(
+              PageTitle(title: 'Hoy', subtitle: spanishDate(DateTime.now())),
+              const SizedBox(height: AppSpacing.lg),
+              TodayOverviewCards(
+                overview: ref.watch(todayOverviewProvider),
                 items: items,
                 next: ref.watch(todayNextRoutineProvider),
                 onOpen: (item) => context.push('/today/${item.routine.id}'),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               const TodayColumnSelector(),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               if (items.isEmpty)
                 const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
                   child: Text(
-                    'No tienes rutinas para hoy.',
+                    'No tienes rutinas para hoy. Crea una con "Nueva rutina".',
                     textAlign: TextAlign.center,
                   ),
                 ),

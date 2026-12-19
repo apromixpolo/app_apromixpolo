@@ -54,3 +54,8 @@
 | El sistema de diseño (negro + verde bosque) manda sobre la paleta "Azul Noche" del mapa de navegación | Las 11 vistas del PDF usan el verde |
 | Las fuentes Afacad Flux, Instrument Sans y Source Code Pro se incluyen en `assets/fonts/` | Licencia SIL OFL; son variables, cada peso usa el mismo archivo |
 | Las pantallas se rehacen una por rama (`feature/ui-*`); lo que necesita reglas nuevas se aprueba antes | Plan en `docs/plan-pantallas.md` |
+| Se aprueban las reglas nuevas del diseño: racha, hora de regalo, retos por prioridad, avisos de scroll, límite diario compartido y quitar apps de la lista negra con reto | El PDF las muestra; ya estaban descritas en `reglas-de-negocio.md` |
+| Los anuncios "Patrocinado" se quitan de las pantallas por ahora | Decisión del dueño; se retomará más adelante |
+| En Hoy, la meta de concentración es 60 min al día (constante, sin ajuste todavía) | El diseño muestra "de 60 min" y no hay regla que la cambie |
+| La tarjeta de redes sociales de Hoy usa el límite diario de Ajustes (45 min por defecto) y el tiempo de las apps de la lista negra | Datos que ya existen |
+| Hoy muestra los últimos 40 días de racha (8 x 5) | Coincide con la cuadrícula del diseño |

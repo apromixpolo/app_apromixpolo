@@ -10,6 +10,7 @@ class ProgressSummary {
     required this.week,
     required this.weeks,
     required this.trend,
+    this.recent = const [],
   });
 
   final int currentStreak;
@@ -27,6 +28,12 @@ class ProgressSummary {
 
   /// Points gained between the first and last week with data.
   final int? trend;
+
+  /// The last [recentDays] days ending today, oldest first. Null: no routines
+  /// or the day is still open.
+  final List<DayOutcome?> recent;
+
+  static const recentDays = 40;
 
   int get monthPercent =>
       monthTotal == 0 ? 0 : (monthDone * 100 / monthTotal).round();

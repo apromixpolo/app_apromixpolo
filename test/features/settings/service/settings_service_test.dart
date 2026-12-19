@@ -24,4 +24,8 @@ void main() {
     await service.setDark(true);
     expect(await service.watchIsDark().first, isTrue);
   });
+
+  test('the daily limit is 45 minutes by default', () async {
+    expect(await service.watchDailyLimit().first, 45);
+  });
 }

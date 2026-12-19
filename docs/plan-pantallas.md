@@ -21,12 +21,15 @@ Fuente: `stitch_apromixpolo_ux_ui_design.pdf` (11 vistas, mapa de navegación y 
 | `feature/ui-recovery` | 10 Reto de recuperación | Nueva regla: retos por prioridad |
 | `feature/ui-scroll-warnings` | 02 y 03 Avisos de scroll | Requiere código nativo de Android (superposición) |
 
-## Requieren tu aprobación antes de programarse (reglas de negocio)
-Se registran en `docs/decisiones.md` antes de implementarlas:
+## Reglas nuevas — APROBADAS el 18/12/2026
+Ya están en `docs/reglas-de-negocio.md`, salvo las marcadas como nuevas, que quedan registradas en `docs/decisiones.md`:
 1. Racha de constancia y mejor racha (Hoy y Progreso).
 2. Hora de regalo (Hoy).
 3. Reto de recuperación: nivel por prioridad (5 / 10 / 15 min), plazo hasta 23:59 y reflexión.
 4. Avisos de scroll a los 15 y 30 min, "5 min más" máximo 2 veces.
 5. Límite diario compartido de la lista negra (30 / 45 / 60 / 90 min).
 6. Quitar apps de la lista negra solo con un reto de 15 min.
-7. Anuncios discretos ("Patrocinado"): no se implementan por ahora.
+7. Anuncios discretos ("Patrocinado"): **quitados por ahora**; se hablará de ellos más adelante.
+
+## Se programan en ramas propias (necesitan las tablas `day` y `challenge_assignment`)
+`feature/streak-challenges` (reto pendiente de ayer, recuperar racha) y `feature/gift-hour` (hora de regalo). La pantalla Hoy los mostrará cuando existan.

@@ -86,4 +86,15 @@ void main() {
     expect(summary.monthPercent, 0);
     expect(summary.trend, isNull);
   });
+
+  test('recent days end today, oldest first', () {
+    final summary = buildProgress({
+      '2026-12-08': [done],
+      '2026-12-09': [pending],
+    }, today);
+    expect(summary.recent, hasLength(40));
+    expect(summary.recent[38], DayOutcome.complete);
+    // Today is still open.
+    expect(summary.recent[39], isNull);
+  });
 }

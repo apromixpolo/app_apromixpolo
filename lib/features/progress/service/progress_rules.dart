@@ -91,6 +91,10 @@ ProgressSummary buildProgress(
     monthTotal: month.$2,
     week: [for (var i = 0; i < 7; i++) outcomes[_addDays(monday, i)]],
     weeks: weeks,
+    recent: [
+      for (var i = ProgressSummary.recentDays - 1; i >= 0; i--)
+        outcomes[_addDays(today, -i)],
+    ],
     trend: withData.length < 2
         ? null
         : ((withData.last - withData.first) * 100).round(),
