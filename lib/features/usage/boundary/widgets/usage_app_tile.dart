@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../shared/labels.dart';
 import '../../entity/app_class.dart';
@@ -39,9 +40,10 @@ class UsageAppTile extends StatelessWidget {
           Row(
             spacing: 12,
             children: [
-              CircleAvatar(
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                child: Text(name.isEmpty ? '?' : name[0].toUpperCase()),
+              AppIcon(
+                packageName: usage.app.packageName,
+                name: name,
+                size: 40,
               ),
               Expanded(
                 child: Column(

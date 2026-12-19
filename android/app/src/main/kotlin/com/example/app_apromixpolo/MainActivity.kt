@@ -9,17 +9,33 @@ import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val usage = UsageReader(this)
+        val icons = AppIconReader(this)
+        // Icons are read off the main thread so long lists do not freeze it.
+        val iconThread = Executors.newSingleThreadExecutor()
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "apromixpolo/usage")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "hasUsageAccess" -> result.success(usage.hasAccess())
                     "installedApps" -> result.success(usage.installedApps())
+                    "appIcon" -> {
+                        val pkg = call.argument<String>("packageName")
+                        val size = call.argument<Number>("size")?.toInt() ?: 96
+                        if (pkg == null) {
+                            result.error("bad_args", "packageName is required", null)
+                        } else {
+                            iconThread.execute {
+                                val bytes = icons.icon(pkg, size)
+                                runOnUiThread { result.success(bytes) }
+                            }
+                        }
+                    }
                     "hasOverlayPermission" -> result.success(Settings.canDrawOverlays(this))
                     "openOverlaySettings" -> {
                         startActivity(

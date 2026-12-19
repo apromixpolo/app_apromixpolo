@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/app_icon.dart';
 import '../../../../shared/labels.dart';
 import '../../controller/usage_view_controller.dart';
 import '../../entity/app_usage.dart';
@@ -26,9 +27,21 @@ class UsageAppSheet extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text(
-            usage.app.name,
-            style: Theme.of(context).textTheme.titleLarge,
+          Row(
+            spacing: 12,
+            children: [
+              AppIcon(
+                packageName: usage.app.packageName,
+                name: usage.app.name,
+                size: 48,
+              ),
+              Expanded(
+                child: Text(
+                  usage.app.name,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ],
           ),
           Text('${formatMinutes(usage.minutes)} este día'),
           if (usage.blacklisted)

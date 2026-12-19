@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/services.dart';
 
 class UsageSample {
@@ -48,6 +50,18 @@ class UsageService {
       ];
     } on MissingPluginException {
       return [];
+    }
+  }
+
+  /// Launcher icon of an app as PNG bytes, or null if it cannot be read.
+  Future<Uint8List?> appIcon(String packageName, {int size = 96}) async {
+    try {
+      return await _channel.invokeMethod<Uint8List>('appIcon', {
+        'packageName': packageName,
+        'size': size,
+      });
+    } on MissingPluginException {
+      return null;
     }
   }
 

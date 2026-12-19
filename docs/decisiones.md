@@ -65,3 +65,5 @@
 | En Crear rutina, "Ver todas" abre el selector de apps que ayudan; no se muestran sugerencias de apps sin elegir | El diseño las muestra, pero no hay una lista de sugerencias definida |
 | El botón principal del tema ya no ocupa todo el ancho por defecto; las barras inferiores lo ensanchan | Dentro de una fila, el ancho infinito aplastaba el texto de al lado (título del selector de apps) |
 | El selector de apps se rediseña (hoja con asa, filas con inicial y check redondo, botón "Añadir (n)") | No había diseño en el PDF; sigue el estilo de la app |
+| Los iconos de las apps se leen en Android (`AppIconReader`, PNG de 96 px, en otro hilo) y se guardan en memoria con `appIconProvider`; si no se pueden leer se muestra la inicial | Que el usuario reconozca las apps al elegirlas; los iconos no salen del teléfono |
+| Los chips de apps vinculadas muestran el icono y el texto "· Ayuda" / "· Distrae" / "· Permitida" | El color nunca va solo: hay texto, y el icono identifica la app |

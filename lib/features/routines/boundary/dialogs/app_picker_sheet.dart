@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/platform/usage_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// Lets the user pick several of the phone's apps. Returns null if
 /// dismissed.
@@ -185,13 +186,10 @@ class _AppRow extends StatelessWidget {
               child: Row(
                 spacing: AppSpacing.md,
                 children: [
-                  CircleAvatar(
-                    radius: 18,
-                    backgroundColor: scheme.surfaceContainerHighest,
-                    child: Text(
-                      app.name.isEmpty ? '?' : app.name[0].toUpperCase(),
-                      style: theme.textTheme.titleMedium,
-                    ),
+                  AppIcon(
+                    packageName: app.packageName,
+                    name: app.name,
+                    size: 40,
                   ),
                   Expanded(
                     child: Text(

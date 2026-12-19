@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/platform/usage_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../data/database/app_database.dart';
 
@@ -81,8 +82,12 @@ class RoutineAppsSection extends StatelessWidget {
             children: [
               for (final app in helps.values)
                 InputChip(
-                  avatar: const Icon(Icons.check, size: 16),
-                  label: Text(app.name),
+                  avatar: AppIcon(
+                    packageName: app.packageName,
+                    name: app.name,
+                    size: 24,
+                  ),
+                  label: Text('${app.name} · Ayuda'),
                   backgroundColor: scheme.primaryContainer,
                   side: BorderSide(color: scheme.primary),
                   deleteButtonTooltipMessage: 'Quitar',
@@ -113,7 +118,11 @@ class RoutineAppsSection extends StatelessWidget {
             children: [
               for (final app in blacklisted)
                 ActionChip(
-                  avatar: const Icon(Icons.block, size: 16),
+                  avatar: AppIcon(
+                    packageName: app.packageName,
+                    name: app.name,
+                    size: 24,
+                  ),
                   label: Text('${app.name} · Distrae'),
                   backgroundColor: scheme.secondaryContainer,
                   side: BorderSide(color: scheme.secondary),
@@ -122,7 +131,11 @@ class RoutineAppsSection extends StatelessWidget {
               for (final app in blacklist)
                 if (exceptions.contains(app.packageName))
                   ActionChip(
-                    avatar: const Icon(Icons.check, size: 16),
+                    avatar: AppIcon(
+                      packageName: app.packageName,
+                      name: app.name,
+                      size: 24,
+                    ),
                     label: Text('${app.name} · Permitida'),
                     onPressed: () => onRemoveException(app.packageName),
                   ),
@@ -167,7 +180,11 @@ class RoutineAppsSection extends StatelessWidget {
             children: [
               for (final app in distracts.values)
                 InputChip(
-                  avatar: const Icon(Icons.block, size: 16),
+                  avatar: AppIcon(
+                    packageName: app.packageName,
+                    name: app.name,
+                    size: 24,
+                  ),
                   label: Text('${app.name} · Distrae'),
                   backgroundColor: scheme.secondaryContainer,
                   side: BorderSide(color: scheme.secondary),
