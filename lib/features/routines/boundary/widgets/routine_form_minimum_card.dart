@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/section_card.dart';
 
 /// Field for the minimum version of the routine.
@@ -15,15 +16,30 @@ class RoutineFormMinimumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        spacing: AppSpacing.md,
         children: [
-          Text('Versión mínima (días difíciles)', style: titleStyle),
+          Row(
+            spacing: AppSpacing.sm,
+            children: [
+              Icon(Icons.bolt, color: theme.colorScheme.secondary),
+              Expanded(
+                child: Text(
+                  'Versión mínima (días difíciles)',
+                  style: titleStyle,
+                ),
+              ),
+            ],
+          ),
           TextFormField(controller: controller),
-          const Text(
+          Text(
             'Tan pequeña que puedas cumplirla incluso con poca energía.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

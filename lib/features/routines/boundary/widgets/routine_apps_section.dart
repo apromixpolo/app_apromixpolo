@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/platform/usage_service.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../data/database/app_database.dart';
 
@@ -48,6 +49,7 @@ class RoutineAppsSection extends StatelessWidget {
       for (final app in blacklist)
         if (!exceptions.contains(app.packageName)) app,
     ];
+    final scheme = Theme.of(context).colorScheme;
     final asking =
         blacklist.where((a) => a.packageName == askingException).firstOrNull;
     return SectionCard(
@@ -55,12 +57,23 @@ class RoutineAppsSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          Text('Apps vinculadas a esta rutina', style: titleStyle),
+          Row(
+            children: [
+              Expanded(
+                child: Text('Apps vinculadas a esta rutina', style: titleStyle),
+              ),
+              TextButton.icon(
+                onPressed: onAddHelps,
+                icon: const Icon(Icons.apps, size: 18),
+                label: const Text('Ver todas'),
+              ),
+            ],
+          ),
           const Row(
             spacing: 6,
             children: [
               Icon(Icons.thumb_up, size: 16),
-              Expanded(child: Text('Contribuyen a esta rutina')),
+              Expanded(child: Text('Contribuyen a esta rutina (selecciona)')),
             ],
           ),
           Wrap(
@@ -68,8 +81,10 @@ class RoutineAppsSection extends StatelessWidget {
             children: [
               for (final app in helps.values)
                 InputChip(
-                  avatar: const Icon(Icons.thumb_up, size: 16),
-                  label: Text('${app.name} · Ayuda'),
+                  avatar: const Icon(Icons.check, size: 16),
+                  label: Text(app.name),
+                  backgroundColor: scheme.primaryContainer,
+                  side: BorderSide(color: scheme.primary),
                   deleteButtonTooltipMessage: 'Quitar',
                   onDeleted: () => onRemoveHelps(app.packageName),
                 ),
@@ -100,6 +115,8 @@ class RoutineAppsSection extends StatelessWidget {
                 ActionChip(
                   avatar: const Icon(Icons.block, size: 16),
                   label: Text('${app.name} · Distrae'),
+                  backgroundColor: scheme.secondaryContainer,
+                  side: BorderSide(color: scheme.secondary),
                   onPressed: () => onAskException(app.packageName),
                 ),
               for (final app in blacklist)
@@ -112,17 +129,22 @@ class RoutineAppsSection extends StatelessWidget {
             ],
           ),
           if (asking != null)
-            SectionCard(
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppShapes.field),
+                border: Border.all(color: scheme.outline),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
+                spacing: AppSpacing.sm,
                 children: [
                   Text(
                     '¿Permitir una excepción para ${asking.name} en esta '
                     'rutina?',
                   ),
                   Row(
-                    spacing: 8,
+                    spacing: AppSpacing.sm,
                     children: [
                       Expanded(
                         child: FilledButton(
@@ -147,6 +169,8 @@ class RoutineAppsSection extends StatelessWidget {
                 InputChip(
                   avatar: const Icon(Icons.block, size: 16),
                   label: Text('${app.name} · Distrae'),
+                  backgroundColor: scheme.secondaryContainer,
+                  side: BorderSide(color: scheme.secondary),
                   deleteButtonTooltipMessage: 'Quitar',
                   onDeleted: () => onRemoveDistracts(app.packageName),
                 ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/platform/platform_providers.dart';
 import '../../../../core/platform/usage_service.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../data/database/app_database.dart';
 import '../../controller/routine_providers.dart';
@@ -208,16 +209,40 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
     if (mounted) context.go('/today');
   }
 
+  Widget _labeled(String text, TextStyle? style, Widget child) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [Text(text, style: style), child],
+      );
+
   @override
   Widget build(BuildContext context) {
     final editing = widget.routineId != null;
+    final scheme = Theme.of(context).colorScheme;
     final title = Theme.of(context).textTheme.titleMedium;
+    final label = Theme.of(context).textTheme.titleSmall;
     return Scaffold(
       appBar: AppBar(
-        title: Text(editing ? 'Editar rutina' : 'Crear rutina'),
+        automaticallyImplyLeading: false,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: AppSpacing.sm),
+          child: IconButton.filledTonal(
+            style: IconButton.styleFrom(
+              backgroundColor: scheme.surfaceContainerHigh,
+              foregroundColor: scheme.onSurface,
+            ),
+            icon: const Icon(Icons.arrow_back),
+            tooltip: 'Volver',
+            onPressed: () => context.pop(),
+          ),
+        ),
+        title: Text(
+          editing ? 'Editar rutina' : 'Crear rutina',
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
         actions: [
           const Padding(
-            padding: EdgeInsets.only(right: 8),
+            padding: EdgeInsets.only(right: AppSpacing.sm),
             child: Tag(icon: Icons.psychology, label: 'B = MAP'),
           ),
           if (editing)
@@ -230,7 +255,7 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: FilledButton.icon(
             onPressed: _saving || _loading ? null : _save,
             icon: const Icon(Icons.check),
@@ -243,28 +268,34 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
           : Form(
               key: _formKey,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.pageMargin),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12,
+                  spacing: AppSpacing.lg,
                   children: [
-                    Text('Nombre de la rutina', style: title),
-                    TextFormField(
-                      controller: _name,
-                      decoration: const InputDecoration(
-                        hintText: 'Ej. Escribir 10 minutos al despertar',
+                    _labeled(
+                      'Nombre de la rutina',
+                      label,
+                      TextFormField(
+                        controller: _name,
+                        decoration: const InputDecoration(
+                          hintText: 'Ej. Escribir 10 minutos al despertar',
+                        ),
+                        validator: (value) => (value ?? '').trim().isEmpty
+                            ? 'Escribe un nombre'
+                            : null,
                       ),
-                      validator: (value) => (value ?? '').trim().isEmpty
-                          ? 'Escribe un nombre'
-                          : null,
                     ),
-                    Text('Motivo personal', style: title),
-                    TextFormField(
-                      controller: _reason,
-                      minLines: 2,
-                      maxLines: 4,
-                      decoration: const InputDecoration(
-                        hintText: '¿Por qué importa esto para tu vida?',
+                    _labeled(
+                      'Motivo personal',
+                      label,
+                      TextFormField(
+                        controller: _reason,
+                        minLines: 2,
+                        maxLines: 4,
+                        decoration: const InputDecoration(
+                          hintText: '¿Por qué importa esto para tu vida?',
+                        ),
                       ),
                     ),
                     RoutineFormScheduleCard(
@@ -280,10 +311,13 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
                           setState(() => _autoStart = value),
                       onPickTime: _pickTime,
                     ),
-                    Text('Prioridad y reto de recuperación', style: title),
-                    RoutinePrioritySelector(
-                      priority: _priority,
-                      onChanged: (value) => setState(() => _priority = value),
+                    _labeled(
+                      'Prioridad y reto de recuperación',
+                      label,
+                      RoutinePrioritySelector(
+                        priority: _priority,
+                        onChanged: (value) => setState(() => _priority = value),
+                      ),
                     ),
                     RoutineFormMinimumCard(
                       controller: _minimum,
