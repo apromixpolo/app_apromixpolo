@@ -7,6 +7,7 @@ import '../control/routine_dao.dart';
 import '../control/routine_log_dao.dart';
 import '../control/subtask_dao.dart';
 import '../entity/blocked_app.dart';
+import '../entity/routine_apps.dart';
 import '../entity/today_routine.dart';
 import '../service/routine_log_service.dart';
 import '../service/routine_service.dart';
@@ -59,6 +60,11 @@ final blockedAppsProvider =
     StreamProvider.family<List<BlockedApp>, int?>((ref, routineId) {
   return ref.watch(routineServiceProvider).watchBlockedApps(routineId);
 });
+
+/// Apps linked to a routine, to show them in its detail.
+final routineAppsProvider = FutureProvider.family<RoutineApps, int>(
+  (ref, routineId) => ref.watch(routineServiceProvider).appsOf(routineId),
+);
 
 final routineActionsProvider = Provider(
   (ref) => RoutineActions(ref.watch(routineLogServiceProvider)),

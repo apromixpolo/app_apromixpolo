@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../controller/routine_providers.dart';
 import '../../entity/today_routine.dart';
@@ -13,16 +14,32 @@ class RoutineMinimumCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        spacing: AppSpacing.md,
         children: [
-          Text(
-            '¿Día cansado? Usa la versión mínima',
-            style: Theme.of(context).textTheme.titleMedium,
+          Row(
+            spacing: AppSpacing.sm,
+            children: [
+              Icon(Icons.bolt, color: scheme.secondary),
+              Expanded(
+                child: Text(
+                  '¿Día cansado? Usa la versión mínima',
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+            ],
           ),
-          Text(item.routine.minimumVersion!),
+          Text(
+            '${item.routine.minimumVersion!}. Cuenta igual para mantener '
+            'tu racha.',
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
           OutlinedButton.icon(
             onPressed: () =>
                 ref.read(routineActionsProvider).completeMinimum(item),

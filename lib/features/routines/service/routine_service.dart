@@ -6,6 +6,7 @@ import '../control/routine_dao.dart';
 import '../control/subtask_dao.dart';
 import '../entity/blocked_app.dart';
 import '../entity/routine_draft.dart';
+import '../entity/routine_apps.dart';
 import '../entity/routine_edit_data.dart';
 import 'blocking_rules.dart';
 import 'routine_rules.dart';
@@ -115,6 +116,20 @@ class RoutineService {
     );
     return [for (final p in packages) BlockedApp(p, names[p]!)]
       ..sort((a, b) => a.name.compareTo(b.name));
+  }
+
+  /// Apps that help and apps that distract in a routine.
+  Future<RoutineApps> appsOf(int routineId) async {
+    final links = await _appLinks.findByRoutine(routineId);
+    final blocked = await blockedApps(routineId);
+    return RoutineApps(
+      helps: [
+        for (final l in links)
+          if (l.classification == 'helps')
+            LinkedApp(l.app.packageName, l.app.name),
+      ],
+      distracts: [for (final a in blocked) LinkedApp(a.packageName, a.name)],
+    );
   }
 
   Stream<List<BlockedApp>> watchBlockedApps(int? routineId) =>

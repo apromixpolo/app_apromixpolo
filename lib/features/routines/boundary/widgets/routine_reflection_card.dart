@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../shared/labels.dart';
 import '../../controller/routine_providers.dart';
@@ -18,15 +19,21 @@ class RoutineReflectionCard extends ConsumerWidget {
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        spacing: AppSpacing.sm,
         children: [
           Text(
             '¿Cómo te sientes hoy con esta rutina?',
-            style: Theme.of(context).textTheme.titleMedium,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
-          const Text('Opcional. Observa tu estado sin juzgarte.'),
+          Text(
+            'Observar tu estado sin juzgar ayuda a ajustar el ritmo.',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
           Wrap(
-            spacing: 8,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: [
               for (final emotion in emotions)
                 ChoiceChip(

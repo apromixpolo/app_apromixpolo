@@ -10,11 +10,43 @@ import '../widgets/focus_timer_card.dart';
 
 /// Pomodoro timer and the focus records of the day. The page itself watches
 /// nothing: each widget below reads only the part of the state it shows.
-class FocusPage extends ConsumerWidget {
-  const FocusPage({super.key});
+class FocusPage extends ConsumerStatefulWidget {
+  const FocusPage({super.key, this.routineId});
+
+  /// Routine to focus on, when the page is opened from its detail.
+  final int? routineId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FocusPage> createState() => _FocusPageState();
+}
+
+class _FocusPageState extends ConsumerState<FocusPage> {
+  @override
+  void initState() {
+    super.initState();
+    _selectRoutine();
+  }
+
+  @override
+  void didUpdateWidget(FocusPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.routineId != oldWidget.routineId) _selectRoutine();
+  }
+
+  /// Changing a provider while the tree builds is not allowed, so it waits
+  /// for the first frame.
+  void _selectRoutine() {
+    final id = widget.routineId;
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(focusTimerProvider.notifier).select(routineId: id);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     ref.listen(focusTimerProvider.select((s) => s.finished), (_, finished) {
       if (finished) FocusFlows.onFinished(context, ref);
     });

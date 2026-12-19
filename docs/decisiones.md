@@ -67,3 +67,6 @@
 | El selector de apps se rediseña (hoja con asa, filas con inicial y check redondo, botón "Añadir (n)") | No había diseño en el PDF; sigue el estilo de la app |
 | Los iconos de las apps se leen en Android (`AppIconReader`, PNG de 96 px, en otro hilo) y se guardan en memoria con `appIconProvider`; si no se pueden leer se muestra la inicial | Que el usuario reconozca las apps al elegirlas; los iconos no salen del teléfono |
 | Los chips de apps vinculadas muestran el icono y el texto "· Ayuda" / "· Distrae" / "· Permitida" | El color nunca va solo: hay texto, y el icono identifica la app |
+| En el detalle de rutina, "Completar rutina" sigue apareciendo solo si no tiene subtareas (regla de rutinas); "Enfoque" aparece siempre mientras no esté cumplida | El diseño muestra ambos botones, pero la regla es que con subtareas se cumple al marcarlas todas |
+| "Enfoque" abre Concentración con la rutina elegida (`/focus?routine=id`) | Conecta el detalle con la sesión sin que routines importe a focus |
+| El detalle muestra las apps que ayudan y las que distraen (lista negra menos excepciones) como chips con su icono | Igual que el diseño |

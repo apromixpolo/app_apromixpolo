@@ -21,7 +21,12 @@ GoRouter createRouter() {
         builder: (context, state, shell) => HomeShell(shell: shell),
         branches: [
           branch('/today', (context, state) => const TodayPage()),
-          branch('/focus', (context, state) => const FocusPage()),
+          branch(
+            '/focus',
+            (context, state) => FocusPage(
+              routineId: int.tryParse(state.uri.queryParameters['routine'] ?? ''),
+            ),
+          ),
           branch('/progress', (context, state) => const ProgressPage()),
           branch('/usage', (context, state) => const UsagePage()),
         ],
