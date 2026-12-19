@@ -61,3 +61,4 @@
 | Hoy muestra los últimos 40 días de racha (8 x 5) | Coincide con la cuadrícula del diseño |
 | La cuadrícula de racha de Hoy muestra 5 semanas de lunes a domingo, con las iniciales L M X J V S D arriba; la semana más antigua va en la primera fila | Pedido del dueño; reemplaza la cuadrícula de 8 x 5 |
 | La cuadrícula de racha de Hoy es el calendario del mes actual: la primera fila es la semana donde empieza el mes (4 a 6 filas) | Pedido del dueño, para que no se confunda; reemplaza las 5 semanas fijas |
+| En la cuadrícula de racha todos los días del mes se dibujan hasta el último; los del mes son verde claro y los de otros meses un verde más fuerte | Pedido del dueño, siguiendo el calendario de Duolingo sin números |

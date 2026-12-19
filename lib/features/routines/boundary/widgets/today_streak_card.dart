@@ -73,26 +73,14 @@ class TodayStreakCard extends StatelessWidget {
   Widget _cell(ColorScheme scheme, DateTime date) {
     final todayDate = DateTime(today.year, today.month, today.day);
     final daysAgo = todayDate.difference(date).inDays;
-    // Days of this week that have not happened yet stay empty.
-    if (daysAgo < 0) {
-      return AspectRatio(
-        aspectRatio: 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: 0.5),
-            ),
-          ),
-        ),
-      );
-    }
+    // Days that have not happened yet have no result, but are still drawn.
     final index = recent.length - 1 - daysAgo;
+    final hasResult = daysAgo >= 0 && index >= 0;
     return AspectRatio(
       aspectRatio: 1,
       child: _dot(
         scheme,
-        index >= 0 ? recent[index] : null,
+        hasResult ? recent[index] : null,
         isToday: daysAgo == 0,
         inMonth: date.month == today.month,
       ),
@@ -109,8 +97,8 @@ class TodayStreakCard extends StatelessWidget {
       StreakDay.complete => scheme.primary,
       StreakDay.minimum => scheme.secondary,
       StreakDay.missed => scheme.errorContainer,
-      // Empty days: a green tint for this month, a lighter one before it.
-      null => scheme.primary.withValues(alpha: inMonth ? 0.28 : 0.1),
+      // Days of the month: light green. Days of other months: stronger green.
+      null => scheme.primary.withValues(alpha: inMonth ? 0.1 : 0.28),
     };
     return Container(
       decoration: BoxDecoration(
