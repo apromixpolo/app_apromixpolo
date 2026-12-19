@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../entity/streak_day.dart';
+import '../../service/today_rules.dart';
 import 'today_overview_cards.dart';
 
-/// Streak in days and a grid with the last days.
+/// Streak in days and a grid of the last weeks, Monday to Sunday.
 class TodayStreakCard extends StatelessWidget {
   const TodayStreakCard({
     super.key,
@@ -15,14 +16,17 @@ class TodayStreakCard extends StatelessWidget {
   final int streak;
   final List<StreakDay?> recent;
 
-  /// Date of the last cell. Days of other months are drawn lighter.
+  /// Today. Days of other months are drawn lighter.
   final DateTime today;
 
-  static const _columns = 8;
+  /// Spanish initials, Monday first. Wednesday is X to tell it from Monday.
+  static const _initials = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dates = streakGridDates(today);
     return OverviewCardFrame(
       title: 'Racha · $streak ${streak == 1 ? 'día' : 'días'}',
       trailing: Icon(
@@ -32,16 +36,31 @@ class TodayStreakCard extends StatelessWidget {
       ),
       children: [
         Semantics(
-          label: 'Últimos días: racha de $streak',
+          label: 'Últimas semanas: racha de $streak',
           child: Column(
             spacing: 5,
             children: [
-              for (var row = 0; row * _columns < recent.length; row++)
+              Row(
+                spacing: 5,
+                children: [
+                  for (final initial in _initials)
+                    Expanded(
+                      child: Text(
+                        initial,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              for (var week = 0; week < streakGridWeeks; week++)
                 Row(
                   spacing: 5,
                   children: [
-                    for (var col = 0; col < _columns; col++)
-                      Expanded(child: _cell(scheme, row * _columns + col)),
+                    for (var day = 0; day < 7; day++)
+                      Expanded(child: _cell(scheme, dates[week * 7 + day])),
                   ],
                 ),
             ],
@@ -51,24 +70,34 @@ class TodayStreakCard extends StatelessWidget {
     );
   }
 
-  Widget _cell(ColorScheme scheme, int index) {
-    if (index >= recent.length) return const SizedBox.shrink();
+  Widget _cell(ColorScheme scheme, DateTime date) {
+    final todayDate = DateTime(today.year, today.month, today.day);
+    final daysAgo = todayDate.difference(date).inDays;
+    // Days of this week that have not happened yet stay empty.
+    if (daysAgo < 0) {
+      return AspectRatio(
+        aspectRatio: 1,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: scheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+          ),
+        ),
+      );
+    }
+    final index = recent.length - 1 - daysAgo;
     return AspectRatio(
       aspectRatio: 1,
       child: _dot(
         scheme,
-        recent[index],
-        isToday: index == recent.length - 1,
-        inMonth: _dateOf(index).month == today.month,
+        index >= 0 ? recent[index] : null,
+        isToday: daysAgo == 0,
+        inMonth: date.month == today.month,
       ),
     );
   }
-
-  DateTime _dateOf(int index) => DateTime(
-        today.year,
-        today.month,
-        today.day - (recent.length - 1 - index),
-      );
 
   Widget _dot(
     ColorScheme scheme,

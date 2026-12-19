@@ -59,3 +59,4 @@
 | En Hoy, la meta de concentración es 60 min al día (constante, sin ajuste todavía) | El diseño muestra "de 60 min" y no hay regla que la cambie |
 | La tarjeta de redes sociales de Hoy usa el límite diario de Ajustes (45 min por defecto) y el tiempo de las apps de la lista negra | Datos que ya existen |
 | Hoy muestra los últimos 40 días de racha (8 x 5) | Coincide con la cuadrícula del diseño |
+| La cuadrícula de racha de Hoy muestra 5 semanas de lunes a domingo, con las iniciales L M X J V S D arriba; la semana más antigua va en la primera fila | Pedido del dueño; reemplaza la cuadrícula de 8 x 5 |
