@@ -70,6 +70,9 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
     final picked = await showAppPicker(
       context,
       title: helps ? 'Apps que ayudan' : 'Apps que distraen',
+      subtitle: helps
+          ? 'Elige las apps que te acompañan en esta rutina.'
+          : 'Elige las apps que te sacan de esta rutina.',
       apps: installed.where((a) => !taken.contains(a.packageName)).toList(),
     );
     if (picked == null || picked.isEmpty) return;
@@ -256,10 +259,13 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          child: FilledButton.icon(
-            onPressed: _saving || _loading ? null : _save,
-            icon: const Icon(Icons.check),
-            label: const Text('Guardar rutina'),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _saving || _loading ? null : _save,
+              icon: const Icon(Icons.check),
+              label: const Text('Guardar rutina'),
+            ),
           ),
         ),
       ),

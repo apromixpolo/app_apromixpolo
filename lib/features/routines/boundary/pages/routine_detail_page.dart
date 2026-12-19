@@ -44,10 +44,14 @@ class RoutineDetailPage extends ConsumerWidget {
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: FilledButton.icon(
-                  onPressed: () => ref.read(routineActionsProvider).complete(item),
-                  icon: const Icon(Icons.check_circle),
-                  label: const Text('Completar rutina'),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () =>
+                        ref.read(routineActionsProvider).complete(item),
+                    icon: const Icon(Icons.check_circle),
+                    label: const Text('Completar rutina'),
+                  ),
                 ),
               ),
             )

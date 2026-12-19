@@ -45,7 +45,7 @@ abstract final class AppTheme {
         ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(AppSpacing.touchTarget),
+            minimumSize: const Size(0, AppSpacing.touchTarget),
             shape: const StadiumBorder(),
             textStyle: const TextStyle(
               fontFamily: 'InstrumentSans',

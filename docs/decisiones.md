@@ -63,3 +63,5 @@
 | La cuadrícula de racha de Hoy es el calendario del mes actual: la primera fila es la semana donde empieza el mes (4 a 6 filas) | Pedido del dueño, para que no se confunda; reemplaza las 5 semanas fijas |
 | En la cuadrícula de racha todos los días del mes se dibujan hasta el último; los del mes son verde claro y los de otros meses un verde más fuerte | Pedido del dueño, siguiendo el calendario de Duolingo sin números |
 | En Crear rutina, "Ver todas" abre el selector de apps que ayudan; no se muestran sugerencias de apps sin elegir | El diseño las muestra, pero no hay una lista de sugerencias definida |
+| El botón principal del tema ya no ocupa todo el ancho por defecto; las barras inferiores lo ensanchan | Dentro de una fila, el ancho infinito aplastaba el texto de al lado (título del selector de apps) |
+| El selector de apps se rediseña (hoja con asa, filas con inicial y check redondo, botón "Añadir (n)") | No había diseño en el PDF; sigue el estilo de la app |
