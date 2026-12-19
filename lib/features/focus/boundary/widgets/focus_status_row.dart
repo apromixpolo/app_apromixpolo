@@ -24,7 +24,7 @@ class FocusStatusRow extends ConsumerWidget {
     return Row(
       children: [
         Tag(
-          icon: Icons.timer,
+          icon: Icons.timer_outlined,
           label: mode == FocusMode.rest
               ? 'Descanso'
               : 'Ciclo ${cycleNumber(completed)} de 4',
@@ -36,6 +36,9 @@ class FocusStatusRow extends ConsumerWidget {
               : active
                   ? 'En pausa'
                   : 'Listo',
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
         ),
       ],
     );

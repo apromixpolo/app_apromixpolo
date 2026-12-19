@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../controller/focus_providers.dart';
 import '../../controller/focus_timer_controller.dart';
@@ -12,6 +14,11 @@ class FocusBlockedAppsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
     final (:mode, :routineId) = ref.watch(
       focusTimerProvider.select((s) => (mode: s.mode, routineId: s.routineId)),
     );
@@ -21,31 +28,52 @@ class FocusBlockedAppsCard extends ConsumerWidget {
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        spacing: AppSpacing.sm,
         children: [
           Row(
             children: [
-              const Expanded(child: Text('Apps limitadas ahora')),
-              if (!isRest) Text('${blocked.length} en pausa'),
+              Expanded(
+                child: Text(
+                  'Apps limitadas ahora',
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+              if (!isRest)
+                Text(
+                  '${blocked.length} en pausa',
+                  style: AppNumbers.small.copyWith(color: scheme.primary),
+                ),
             ],
           ),
           if (isRest)
-            const Text('Durante el descanso no se pausa ninguna app.')
+            Text('Durante el descanso no se pausa ninguna app.', style: muted)
           else if (blocked.isEmpty)
-            const Text(
+            Text(
               'Aún no hay apps. Agrégalas a la lista negra desde Uso o '
               'a tu rutina.',
+              style: muted,
             )
           else ...[
-            const Text(
+            Text(
               'Si abres una durante la sesión verás una pausa. '
               'Podrás continuar si de verdad lo necesitas.',
+              style: muted,
             ),
             Wrap(
-              spacing: 8,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
               children: [
                 for (final app in blocked)
-                  Tag(icon: Icons.block, label: app.name),
+                  Chip(
+                    avatar: AppIcon(
+                      packageName: app.packageName,
+                      name: app.name,
+                      size: 24,
+                    ),
+                    label: Text(app.name),
+                    backgroundColor: scheme.secondaryContainer,
+                    side: BorderSide(color: scheme.secondary),
+                  ),
               ],
             ),
           ],

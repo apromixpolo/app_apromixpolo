@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/widgets/section_card.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../controller/focus_providers.dart';
 import '../../controller/focus_timer_controller.dart';
 
@@ -28,12 +28,25 @@ class FocusRoutinePicker extends ConsumerWidget {
       children: [
         Row(
           children: [
-            const Expanded(child: Text('Enfoque en:')),
-            Text(routineId == null ? 'Sesión libre' : 'Rutina'),
+            Expanded(
+              child: Text(
+                'Enfoque en:',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            Text(
+              routineId == null ? 'Sesión libre' : 'Rutina',
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
           ],
         ),
         Wrap(
           spacing: 8,
+          runSpacing: 8,
           children: [
             for (final routine in routines)
               ChoiceChip(
@@ -50,14 +63,24 @@ class FocusRoutinePicker extends ConsumerWidget {
             ),
           ],
         ),
-        SectionCard(
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(AppShapes.field),
+          ),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Sesión actual'),
+                    Text(
+                      'Sesión actual',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                     Text(
                       selectedName ?? 'Sesión libre',
                       style: theme.textTheme.titleMedium,
@@ -65,7 +88,7 @@ class FocusRoutinePicker extends ConsumerWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.menu_book),
+              Icon(Icons.menu_book, color: theme.colorScheme.primary),
             ],
           ),
         ),

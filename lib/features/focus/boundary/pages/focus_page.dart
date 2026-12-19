@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/page_title.dart';
 import '../../controller/focus_timer_controller.dart';
 import '../dialogs/focus_flows.dart';
 import '../widgets/focus_blocked_apps_card.dart';
@@ -52,38 +54,22 @@ class _FocusPageState extends ConsumerState<FocusPage> {
     });
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.pageMargin,
+        AppSpacing.sm,
+        AppSpacing.pageMargin,
+        AppSpacing.xl,
+      ),
       children: const [
-        _Header(),
-        SizedBox(height: 16),
+        PageTitle(title: 'Concentración', subtitle: 'Pomodoro y registro'),
+        SizedBox(height: AppSpacing.lg),
         FocusModeSelector(),
-        SizedBox(height: 12),
+        SizedBox(height: AppSpacing.lg),
         FocusTimerCard(),
-        SizedBox(height: 12),
+        SizedBox(height: AppSpacing.lg),
         FocusBlockedAppsCard(),
-        SizedBox(height: 12),
+        SizedBox(height: AppSpacing.lg),
         FocusRecordsCard(),
-      ],
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Concentración',
-          style: Theme.of(context)
-              .textTheme
-              .headlineMedium
-              ?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        const Text('Pomodoro y registro'),
       ],
     );
   }

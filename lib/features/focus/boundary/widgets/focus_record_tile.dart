@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/widgets/section_card.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../entity/focus_record.dart';
 import '../../entity/focus_status.dart';
 
@@ -12,23 +12,39 @@ class FocusRecordTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final session = record.session;
     final status = record.status == FocusStatus.completed
         ? 'Completada'
         : 'Interrumpida';
-    return SectionCard(
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppShapes.field),
+      ),
       child: Row(
+        spacing: AppSpacing.md,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(record.routineName ?? 'Sesión libre'),
-                Text('${session.startedAt.substring(11, 16)} · $status'),
+                Text(
+                  record.routineName ?? 'Sesión libre',
+                  style: theme.textTheme.titleMedium,
+                ),
+                Text(
+                  '${session.startedAt.substring(11, 16)} · $status',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
-          Text('${session.actualMinutes ?? 0} min'),
+          Text('${session.actualMinutes ?? 0} min', style: AppNumbers.small),
         ],
       ),
     );

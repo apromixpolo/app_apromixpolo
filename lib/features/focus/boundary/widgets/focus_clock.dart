@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../controller/focus_timer_controller.dart';
 
 String formatClock(Duration time) {
@@ -23,8 +24,8 @@ class FocusClock extends ConsumerWidget {
     return RepaintBoundary(
       child: Center(
         child: SizedBox(
-          width: 200,
-          height: 200,
+          width: 220,
+          height: 220,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -32,6 +33,7 @@ class FocusClock extends ConsumerWidget {
                 child: CircularProgressIndicator(
                   value: progress.clamp(0.0, 1.0),
                   strokeWidth: 8,
+                  strokeCap: StrokeCap.round,
                   backgroundColor: theme.colorScheme.surfaceContainerHighest,
                 ),
               ),
@@ -40,11 +42,18 @@ class FocusClock extends ConsumerWidget {
                 children: [
                   Text(
                     formatClock(remaining),
-                    style: theme.textTheme.displayMedium?.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                    style: AppNumbers.metric.copyWith(
+                      fontSize: 44,
+                      height: 1.1,
+                      color: theme.colorScheme.onSurface,
                     ),
                   ),
-                  const Text('Restante'),
+                  Text(
+                    'Restante',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ],
               ),
             ],

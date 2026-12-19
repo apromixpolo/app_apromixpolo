@@ -70,3 +70,5 @@
 | En el detalle de rutina, "Completar rutina" sigue apareciendo solo si no tiene subtareas (regla de rutinas); "Enfoque" aparece siempre mientras no esté cumplida | El diseño muestra ambos botones, pero la regla es que con subtareas se cumple al marcarlas todas |
 | "Enfoque" abre Concentración con la rutina elegida (`/focus?routine=id`) | Conecta el detalle con la sesión sin que routines importe a focus |
 | El detalle muestra las apps que ayudan y las que distraen (lista negra menos excepciones) como chips con su icono | Igual que el diseño |
+| En Concentración no se muestran aún las apps opcionales ("+ Reddit", "+ WhatsApp") ni la emoción y el número de pomodoro en los registros | El diseño las muestra, pero requieren elegir apps en sesión libre y guardar emoción; quedan para una rama aparte |
+| Los modos de Concentración usan `PillTabs` (con `enabled`) en lugar de `SegmentedButton` | Igual que el diseño; siguen bloqueados mientras hay una sesión activa |

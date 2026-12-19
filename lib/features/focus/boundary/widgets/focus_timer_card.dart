@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../controller/focus_timer_controller.dart';
 import '../../entity/focus_mode.dart';
@@ -23,7 +24,7 @@ class FocusTimerCard extends ConsumerWidget {
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+        spacing: AppSpacing.lg,
         children: [
           const FocusStatusRow(),
           const FocusClock(),

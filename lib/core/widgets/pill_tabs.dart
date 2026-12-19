@@ -18,11 +18,15 @@ class PillTabs<T> extends StatelessWidget {
     required this.tabs,
     required this.selected,
     required this.onSelected,
+    this.enabled = true,
   });
 
   final List<PillTab<T>> tabs;
   final T selected;
   final ValueChanged<T> onSelected;
+
+  /// When false the tabs are dimmed and ignore taps.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -45,13 +49,14 @@ class PillTabs<T> extends StatelessWidget {
 
   Widget _option(BuildContext context, PillTab<T> tab, bool isSelected) {
     final scheme = Theme.of(context).colorScheme;
-    final color = isSelected ? scheme.onPrimary : scheme.onSurface;
+    final color = (isSelected ? scheme.onPrimary : scheme.onSurface)
+        .withValues(alpha: enabled ? 1 : 0.5);
     return Semantics(
       selected: isSelected,
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => onSelected(tab.value),
+        onTap: enabled ? () => onSelected(tab.value) : null,
         child: AnimatedContainer(
           duration: AppMotion.stateChange,
           curve: Curves.easeOut,

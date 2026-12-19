@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/pill_tabs.dart';
 import '../../controller/focus_timer_controller.dart';
 import '../../entity/focus_mode.dart';
 
@@ -13,20 +14,18 @@ class FocusModeSelector extends ConsumerWidget {
     final (:mode, :active) = ref.watch(
       focusTimerProvider.select((s) => (mode: s.mode, active: s.active)),
     );
-    return SegmentedButton<FocusMode>(
-      showSelectedIcon: false,
-      segments: [
+    return PillTabs<FocusMode>(
+      enabled: !active,
+      tabs: [
         for (final option in FocusMode.values)
-          ButtonSegment(
+          PillTab(
             value: option,
-            label: Text('${option.label} ${option.minutes}m'),
-            enabled: !active,
+            label: '${option.label} ${option.minutes}m',
           ),
       ],
-      selected: {mode},
-      onSelectionChanged: (value) => ref
-          .read(focusTimerProvider.notifier)
-          .select(mode: value.first),
+      selected: mode,
+      onSelected: (value) =>
+          ref.read(focusTimerProvider.notifier).select(mode: value),
     );
   }
 }
