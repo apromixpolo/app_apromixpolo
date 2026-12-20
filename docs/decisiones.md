@@ -75,3 +75,8 @@
 | En Progreso, "Esta semana" muestra un círculo por día (completa, mínima, no cumplida, sin datos); la leyenda incluye "Reto" pero aún no se pinta ningún día como reto | Los retos de recuperación llegan con `feature/streak-challenges`; el diseño ya los muestra en la leyenda |
 | Se quitó el anuncio "Patrocinado" de Progreso | Decisión del dueño: se habla de anuncios más adelante |
 | En Uso se quitó el anuncio "Patrocinado" y el filtro y el cambio Día/Semana usan `PillTabs` | Igual que el diseño; los anuncios se tratarán más adelante |
+| Los avisos de scroll se apagan guardando 0 en `small_notice_minutes` / `fullscreen_notice_minutes` (encendidos = 15 / 30) | Evita cambiar la base de datos y regenerar código; el módulo de avisos leerá 0 como apagado |
+| "Recordatorios de rutinas" aparece en Ajustes desactivado ("Próximamente") | Todavía no hay notificaciones; se activará con su propia rama |
+| "Quitar" una app de la lista negra solo explica que requiere el reto de 15 min (próximamente) | Regla aprobada: quitar exige reto; el reto llega con `feature/streak-challenges` |
+| "Borrar mis datos" borra rutinas, registros, uso y apps, pero conserva ajustes y el catálogo de retos | Dice "rutinas, rachas y registros locales"; la app necesita los ajustes y los retos para funcionar |
+| Se quitó el anuncio "Patrocinado" de Ajustes | Decisión del dueño: se habla de anuncios más adelante |

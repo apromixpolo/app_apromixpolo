@@ -28,4 +28,25 @@ void main() {
   test('the daily limit is 45 minutes by default', () async {
     expect(await service.watchDailyLimit().first, 45);
   });
+
+  test('the daily limit can be changed to an allowed option', () async {
+    await service.setDailyLimit(90);
+    expect(await service.watchDailyLimit().first, 90);
+  });
+
+  test('a daily limit outside the options is rejected', () async {
+    expect(() => service.setDailyLimit(50), throwsArgumentError);
+    expect(await service.watchDailyLimit().first, 45);
+  });
+
+  test('both scroll notices are on by default and can be turned off', () async {
+    expect(await service.watchSmallNoticeOn().first, isTrue);
+    expect(await service.watchFullscreenNoticeOn().first, isTrue);
+    await service.setSmallNoticeOn(false);
+    await service.setFullscreenNoticeOn(false);
+    expect(await service.watchSmallNoticeOn().first, isFalse);
+    expect(await service.watchFullscreenNoticeOn().first, isFalse);
+    await service.setSmallNoticeOn(true);
+    expect(await service.watchSmallNoticeOn().first, isTrue);
+  });
 }

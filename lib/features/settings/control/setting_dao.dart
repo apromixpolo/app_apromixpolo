@@ -18,4 +18,15 @@ class SettingDao extends BaseDao<Setting, SettingData> {
 
   Future<bool> setTheme(String theme) =>
       update(rowId, SettingCompanion(theme: Value(theme)));
+
+  Future<bool> setDailyLimit(int minutes) =>
+      update(rowId, SettingCompanion(dailyLimitMinutes: Value(minutes)));
+
+  Future<bool> setSmallNotice(int minutes) =>
+      update(rowId, SettingCompanion(smallNoticeMinutes: Value(minutes)));
+
+  Future<bool> setFullscreenNotice(int minutes) => update(
+        rowId,
+        SettingCompanion(fullscreenNoticeMinutes: Value(minutes)),
+      );
 }
