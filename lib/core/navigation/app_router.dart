@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../features/focus/boundary/pages/focus_page.dart';
 import '../../features/onboarding/boundary/pages/onboarding_page.dart';
