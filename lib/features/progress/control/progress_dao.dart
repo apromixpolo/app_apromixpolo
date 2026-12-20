@@ -37,7 +37,7 @@ class ProgressDao {
           for (final d in await (_db.select(_db.day)
                 ..where((d) => d.status.equals(status)))
               .get())
-            d.date,
+            ?d.date,
         },
       );
 

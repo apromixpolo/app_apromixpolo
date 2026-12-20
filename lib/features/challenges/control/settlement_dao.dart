@@ -18,7 +18,7 @@ class SettlementDao {
   Future<Map<String, List<ClosedLog>>> findUnsettled(String todayKey) =>
       guardDb('findUnsettled', () async {
         final settled = {
-          for (final d in await _db.select(_db.day).get()) d.date,
+          for (final d in await _db.select(_db.day).get()) ?d.date,
         };
         final rows = await (_db.select(_db.routineLog).join([
           innerJoin(
@@ -44,7 +44,7 @@ class SettlementDao {
   Future<void> insertDay(String date, String status) => guardDb(
         'insertDay',
         () => _db.into(_db.day).insert(
-              DayCompanion.insert(date: date, status: Value(status)),
+              DayCompanion.insert(date: Value(date), status: Value(status)),
               mode: InsertMode.insertOrIgnore,
             ),
       );
