@@ -28,6 +28,20 @@ class SettingsService {
   Stream<bool> watchFullscreenNoticeOn() =>
       _dao.watchSettings().map((s) => s.fullscreenNoticeMinutes > 0);
 
+  /// The welcome flow is done once the personal reason is saved. An empty
+  /// reason means the user skipped writing it.
+  Stream<bool> watchOnboardingDone() =>
+      _dao.watchSettings().map((s) => s.personalReason != null);
+
+  /// The reason the user wrote, if any.
+  Stream<String?> watchPersonalReason() => _dao.watchSettings().map(
+        (s) => (s.personalReason ?? '').isEmpty ? null : s.personalReason,
+      );
+
+  /// Ends the welcome flow. [reason] may be empty.
+  Future<void> completeOnboarding(String reason) =>
+      _dao.setPersonalReason(reason.trim());
+
   Future<void> setDark(bool dark) => _dao.setTheme(dark ? 'dark' : 'light');
 
   /// Only the options of [dailyLimitOptions] are accepted.

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/onboarding/controller/onboarding_providers.dart';
 import 'features/settings/controller/settings_providers.dart';
 
 class ApromixpoloApp extends ConsumerStatefulWidget {
@@ -13,11 +14,24 @@ class ApromixpoloApp extends ConsumerStatefulWidget {
 }
 
 class _ApromixpoloAppState extends ConsumerState<ApromixpoloApp> {
-  final _router = createRouter();
+  /// Null until the welcome state is read from the database.
+  final _onboarded = ValueNotifier<bool?>(null);
+  late final _router = createRouter(_onboarded);
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(
+      onboardingDoneValueProvider,
+      (_, done) => _onboarded.value = done,
+      fireImmediately: true,
+    );
+  }
 
   @override
   void dispose() {
     _router.dispose();
+    _onboarded.dispose();
     super.dispose();
   }
 

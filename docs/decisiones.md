@@ -80,3 +80,6 @@
 | "Quitar" una app de la lista negra solo explica que requiere el reto de 15 min (próximamente) | Regla aprobada: quitar exige reto; el reto llega con `feature/streak-challenges` |
 | "Borrar mis datos" borra rutinas, registros, uso y apps, pero conserva ajustes y el catálogo de retos | Dice "rutinas, rachas y registros locales"; la app necesita los ajustes y los retos para funcionar |
 | Se quitó el anuncio "Patrocinado" de Ajustes | Decisión del dueño: se habla de anuncios más adelante |
+| La Bienvenida tiene 3 pasos: la idea (diseño), tu motivo y el permiso de uso | El diseño solo muestra el paso 1 ("Paso 1 de 3"); los pasos 2 y 3 siguen el mismo estilo y la ruta "Contarte mi motivo" |
+| La Bienvenida se considera terminada cuando `setting.personal_reason` deja de ser NULL; "Configurar después" guarda texto vacío | Evita cambiar la base de datos; el motivo vacío significa que no quiso escribirlo |
+| Quien ya usaba la app verá la Bienvenida una vez | Su `personal_reason` está en NULL |

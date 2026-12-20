@@ -49,4 +49,17 @@ void main() {
     await service.setSmallNoticeOn(true);
     expect(await service.watchSmallNoticeOn().first, isTrue);
   });
+
+  test('the welcome flow is pending until the reason is saved', () async {
+    expect(await service.watchOnboardingDone().first, isFalse);
+    await service.completeOnboarding('  Quiero tiempo para mis metas  ');
+    expect(await service.watchOnboardingDone().first, isTrue);
+    expect(await service.watchPersonalReason().first, 'Quiero tiempo para mis metas');
+  });
+
+  test('skipping the welcome flow saves an empty reason', () async {
+    await service.completeOnboarding('');
+    expect(await service.watchOnboardingDone().first, isTrue);
+    expect(await service.watchPersonalReason().first, isNull);
+  });
 }

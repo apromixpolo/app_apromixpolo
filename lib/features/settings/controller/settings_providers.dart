@@ -58,6 +58,11 @@ final permissionsProvider = FutureProvider<PermissionsState>(
   (ref) => ref.watch(permissionsServiceProvider).read(),
 );
 
+/// Null while it is being read.
+final onboardingDoneProvider = StreamProvider<bool>(
+  (ref) => ref.watch(settingsServiceProvider).watchOnboardingDone(),
+);
+
 final setDarkThemeProvider = Provider(
   (ref) => ref.watch(settingsServiceProvider).setDark,
 );

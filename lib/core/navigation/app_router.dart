@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/focus/boundary/pages/focus_page.dart';
+import '../../features/onboarding/boundary/pages/onboarding_page.dart';
 import '../../features/progress/boundary/pages/progress_page.dart';
 import '../../features/routines/boundary/pages/routine_detail_page.dart';
 import '../../features/routines/boundary/pages/routine_form_page.dart';
@@ -10,12 +12,23 @@ import '../../features/settings/boundary/pages/settings_page.dart';
 import '../../features/usage/boundary/pages/usage_page.dart';
 import 'home_shell.dart';
 
-GoRouter createRouter() {
+/// [onboarded] is null while it is being read, false before the welcome flow
+/// is done and true afterwards. The router redirects when it changes.
+GoRouter createRouter(ValueListenable<bool?> onboarded) {
   StatefulShellBranch branch(String path, GoRouterWidgetBuilder builder) =>
       StatefulShellBranch(routes: [GoRoute(path: path, builder: builder)]);
 
   return GoRouter(
     initialLocation: '/today',
+    refreshListenable: onboarded,
+    redirect: (context, state) {
+      final done = onboarded.value;
+      final location = state.matchedLocation;
+      if (done == null) return location == '/loading' ? null : '/loading';
+      if (!done) return location == '/welcome' ? null : '/welcome';
+      if (location == '/welcome' || location == '/loading') return '/today';
+      return null;
+    },
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
@@ -50,6 +63,14 @@ GoRouter createRouter() {
         builder: (context, state) => RoutineFormPage(
           routineId: int.parse(state.pathParameters['id']!),
         ),
+      ),
+      GoRoute(
+        path: '/loading',
+        builder: (context, state) => const Scaffold(),
+      ),
+      GoRoute(
+        path: '/welcome',
+        builder: (context, state) => const OnboardingPage(),
       ),
       GoRoute(
         path: '/settings',

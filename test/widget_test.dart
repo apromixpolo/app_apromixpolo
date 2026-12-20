@@ -1,4 +1,5 @@
 import 'package:app_apromixpolo/app.dart';
+import 'package:app_apromixpolo/features/onboarding/controller/onboarding_providers.dart';
 import 'package:app_apromixpolo/features/progress/controller/progress_providers.dart';
 import 'package:app_apromixpolo/features/routines/controller/routine_providers.dart';
 import 'package:app_apromixpolo/features/settings/controller/settings_providers.dart';
@@ -17,6 +18,7 @@ void main() {
       ProviderScope(
         overrides: [
           todayRoutinesProvider.overrideWith((ref) => Stream.value([])),
+          onboardingDoneValueProvider.overrideWithValue(true),
           isDarkThemeProvider.overrideWith((ref) => Stream.value(true)),
           // Never emits: the Progress screen stays in its loading state.
           progressProvider.overrideWith((ref) => const Stream.empty()),
