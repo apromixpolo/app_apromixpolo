@@ -68,6 +68,11 @@ class _Day extends StatelessWidget {
     final (icon, color, text) = switch (outcome) {
       DayOutcome.complete => (Icons.check, scheme.primary, 'completa'),
       DayOutcome.minimum => (Icons.bolt, scheme.secondary, 'versión mínima'),
+      DayOutcome.recovered => (
+          Icons.psychology,
+          scheme.tertiary,
+          'recuperada con reto',
+        ),
       DayOutcome.missed => (Icons.close, scheme.error, 'no cumplida'),
       null => (null, scheme.outlineVariant, 'sin datos'),
     };

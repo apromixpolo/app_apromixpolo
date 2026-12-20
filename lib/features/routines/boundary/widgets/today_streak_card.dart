@@ -96,6 +96,7 @@ class TodayStreakCard extends StatelessWidget {
     final color = switch (day) {
       StreakDay.complete => scheme.primary,
       StreakDay.minimum => scheme.secondary,
+      StreakDay.recovered => scheme.tertiary,
       StreakDay.missed => scheme.errorContainer,
       // Days of the month: light green. Days of other months: stronger green.
       null => scheme.primary.withValues(alpha: inMonth ? 0.1 : 0.28),

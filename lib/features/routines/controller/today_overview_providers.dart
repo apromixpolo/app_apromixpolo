@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/date_keys.dart';
+import '../../challenges/controller/recovery_providers.dart';
 import '../../progress/controller/progress_providers.dart';
 import '../../progress/entity/day_outcome.dart';
 import '../../settings/controller/settings_providers.dart';
 import '../../usage/controller/usage_providers.dart';
+import '../entity/pending_recovery.dart';
 import '../entity/streak_day.dart';
 import '../entity/today_overview.dart';
 
@@ -32,6 +34,7 @@ final todayOverviewProvider = Provider<TodayOverview>((ref) {
         switch (outcome) {
           DayOutcome.complete => StreakDay.complete,
           DayOutcome.minimum => StreakDay.minimum,
+          DayOutcome.recovered => StreakDay.recovered,
           DayOutcome.missed => StreakDay.missed,
           null => null,
         },
@@ -40,4 +43,12 @@ final todayOverviewProvider = Provider<TodayOverview>((ref) {
     socialMinutes: usage?.totals(today).distracts ?? 0,
     dailyLimit: limit ?? 45,
   );
+});
+
+/// The recovery challenge of yesterday, if there is one still open.
+final pendingRecoveryProvider = Provider<PendingRecovery?>((ref) {
+  final challenge = ref.watch(recoveryChallengeProvider).value;
+  return challenge == null
+      ? null
+      : PendingRecovery(missedCount: challenge.missedCount);
 });

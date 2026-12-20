@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/providers/database_provider.dart';
+import '../../challenges/controller/settlement_providers.dart';
 import '../../focus/controller/focus_providers.dart';
 import '../../focus/entity/focus_mode.dart';
 import '../../routines/controller/routine_providers.dart';
@@ -34,5 +35,6 @@ final progressServiceProvider = Provider((ref) {
 /// as open.
 final progressProvider = StreamProvider<ProgressData>((ref) async* {
   await ref.watch(todayRoutinesProvider.future);
+  await ref.watch(daySettlementProvider.future);
   yield* ref.watch(progressServiceProvider).watch(DateTime.now());
 });

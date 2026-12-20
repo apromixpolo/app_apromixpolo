@@ -2,6 +2,7 @@ import 'package:app_apromixpolo/app.dart';
 import 'package:app_apromixpolo/features/onboarding/controller/onboarding_providers.dart';
 import 'package:app_apromixpolo/features/progress/controller/progress_providers.dart';
 import 'package:app_apromixpolo/features/routines/controller/routine_providers.dart';
+import 'package:app_apromixpolo/features/routines/controller/today_overview_providers.dart';
 import 'package:app_apromixpolo/features/settings/controller/settings_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,7 @@ void main() {
         overrides: [
           todayRoutinesProvider.overrideWith((ref) => Stream.value([])),
           onboardingDoneValueProvider.overrideWithValue(true),
+          pendingRecoveryProvider.overrideWithValue(null),
           isDarkThemeProvider.overrideWith((ref) => Stream.value(true)),
           // Never emits: the Progress screen stays in its loading state.
           progressProvider.overrideWith((ref) => const Stream.empty()),

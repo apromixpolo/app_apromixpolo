@@ -26,13 +26,21 @@ class RecoveryDao {
       ..limit(1);
   }
 
-  RecoveryChallenge? _map(List<TypedResult> rows) {
+  Future<RecoveryChallenge?> _map(List<TypedResult> rows) async {
     if (rows.isEmpty) return null;
     final row = rows.first;
     final assignment = row.readTable(_db.challengeAssignment);
     final challenge = row.readTable(_db.challenge);
     final routine = row.readTable(_db.routine);
+    final missed = await (_db.select(_db.routineLog)
+          ..where(
+            (l) =>
+                l.date.equals(assignment.dayDate ?? '') &
+                l.status.equals('missed'),
+          ))
+        .get();
     return RecoveryChallenge(
+      missedCount: missed.isEmpty ? 1 : missed.length,
       assignmentId: assignment.id,
       routineName: routine.name,
       priority: routine.priority,
@@ -45,10 +53,26 @@ class RecoveryDao {
 
   /// The oldest pending challenge, or null. Emits when it changes.
   Stream<RecoveryChallenge?> watchPending() =>
-      _pendingQuery().watch().map(_map);
+      _pendingQuery().watch().asyncMap(_map);
 
   Future<RecoveryChallenge?> findPending() async =>
       _map(await _pendingQuery().get());
+
+  /// Pending challenges whose deadline is before [now].
+  Future<List<int>> findOverdueIds(DateTime now) => guardDb(
+        'findOverdueIds',
+        () async {
+          final a = _db.challengeAssignment;
+          final rows = await (_db.select(a)
+                ..where((t) => t.status.equals('pending')))
+              .get();
+          return [
+            for (final row in rows)
+              if (row.dueAt != null && now.isAfter(DateTime.parse(row.dueAt!)))
+                row.id,
+          ];
+        },
+      );
 
   /// Marks the challenge as completed with the reflection and the day as
   /// recovered, in one step.

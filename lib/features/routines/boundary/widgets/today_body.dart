@@ -9,6 +9,7 @@ import '../../controller/routine_providers.dart';
 import '../../controller/today_overview_providers.dart';
 import '../../controller/today_view_controller.dart';
 import 'today_column_selector.dart';
+import 'today_recovery_card.dart';
 import 'today_overview_cards.dart';
 import 'today_routine_list.dart';
 
@@ -37,6 +38,10 @@ class TodayBody extends ConsumerWidget {
                 next: ref.watch(todayNextRoutineProvider),
                 onOpen: (item) => context.push('/today/${item.routine.id}'),
               ),
+              if (ref.watch(pendingRecoveryProvider) case final pending?) ...[
+                const SizedBox(height: AppSpacing.lg),
+                TodayRecoveryCard(pending: pending),
+              ],
               const SizedBox(height: AppSpacing.lg),
               const TodayColumnSelector(),
               const SizedBox(height: AppSpacing.md),

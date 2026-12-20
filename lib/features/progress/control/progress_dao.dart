@@ -14,7 +14,7 @@ class ProgressDao {
   Stream<void> changes() => _db
       .customSelect(
         'SELECT 1',
-        readsFrom: {_db.routineLog, _db.routine, _db.focusSession},
+        readsFrom: {_db.routineLog, _db.routine, _db.focusSession, _db.day},
       )
       .watch()
       .map((_) {});
@@ -28,6 +28,17 @@ class ProgressDao {
                 (l) => OrderingTerm.desc(l.id),
               ]))
             .get(),
+      );
+
+  /// Dates of the days with this status in the `day` table.
+  Future<Set<String>> findDaysWithStatus(String status) => guardDb(
+        'findDaysWithStatus',
+        () async => {
+          for (final d in await (_db.select(_db.day)
+                ..where((d) => d.status.equals(status)))
+              .get())
+            d.date,
+        },
       );
 
   /// Routine names by routine id.

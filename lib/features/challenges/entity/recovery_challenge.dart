@@ -7,6 +7,7 @@ class RecoveryChallenge {
     required this.title,
     required this.instruction,
     required this.dueAt,
+    this.missedCount = 1,
     this.reflection,
   });
 
@@ -21,6 +22,9 @@ class RecoveryChallenge {
   final String title;
   final String instruction;
   final DateTime dueAt;
+
+  /// How many routines were missed that day. Only one challenge is given.
+  final int missedCount;
 
   /// What the user wrote so far.
   final String? reflection;

@@ -31,17 +31,25 @@ DateTime _addDays(DateTime date, int days) =>
 /// [byDate] maps 'YYYY-MM-DD' to the statuses of that day's routines.
 ///
 /// Days without routines neither add to nor break the streak. A day open
-/// today does not break it either. Recovering a streak with a challenge
-/// arrives in a later phase.
+/// today does not break it either.
+///
+/// [recovered] are days that a challenge recovered: they count. [pending]
+/// are missed days whose challenge is still open: they neither count nor
+/// break the streak until the deadline passes.
 ProgressSummary buildProgress(
   Map<String, List<RoutineStatus>> byDate,
-  DateTime now,
-) {
+  DateTime now, {
+  Set<String> recovered = const {},
+  Set<String> pending = const {},
+}) {
   final today = DateTime(now.year, now.month, now.day);
   final outcomes = <DateTime, DayOutcome>{};
   byDate.forEach((key, statuses) {
+    if (pending.contains(key)) return;
     final date = DateTime.parse(key);
-    final outcome = dayOutcome(statuses, isPast: date.isBefore(today));
+    final outcome = recovered.contains(key)
+        ? DayOutcome.recovered
+        : dayOutcome(statuses, isPast: date.isBefore(today));
     if (outcome != null) outcomes[date] = outcome;
   });
 

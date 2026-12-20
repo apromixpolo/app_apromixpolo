@@ -97,4 +97,32 @@ void main() {
     // Today is still open.
     expect(summary.recent[39], isNull);
   });
+
+  test('a day recovered with a challenge counts for the streak', () {
+    final summary = buildProgress({
+      '2026-12-07': [done],
+      '2026-12-08': [missed],
+    }, today, recovered: {'2026-12-08'});
+    expect(summary.currentStreak, 2);
+    expect(summary.recent.last, isNull);
+    expect(summary.recent[summary.recent.length - 2], DayOutcome.recovered);
+  });
+
+  test('a day with an open challenge neither breaks nor adds to the streak',
+      () {
+    final summary = buildProgress({
+      '2026-12-06': [done],
+      '2026-12-07': [done],
+      '2026-12-08': [missed],
+    }, today, pending: {'2026-12-08'});
+    expect(summary.currentStreak, 2);
+  });
+
+  test('a missed day without challenge breaks the streak', () {
+    final summary = buildProgress({
+      '2026-12-07': [done],
+      '2026-12-08': [missed],
+    }, today);
+    expect(summary.currentStreak, 0);
+  });
 }

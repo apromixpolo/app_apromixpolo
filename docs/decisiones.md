@@ -85,3 +85,9 @@
 | Quien ya usaba la app verá la Bienvenida una vez | Su `personal_reason` está en NULL |
 | La pantalla Reto de recuperación (`/recovery`) lee el reto pendiente de tipo `recover_streak` y, al completarlo con una reflexión, marca el día como `recovered`; si pasó el plazo, el reto vence y el día queda `lost` | Sigue las reglas aprobadas (plazo, un reto por día); la reflexión se guarda en `challenge_assignment.reflection` |
 | Esta rama no crea retos ni cambia la racha: la creación del reto de ayer, el aviso en Hoy y contar los días recuperados en la racha van en `feature/streak-challenges` | Cambios pequeños y revisables; así la pantalla ya se puede probar con datos |
+| Al abrir la app se "liquidan" los días terminados: todo cumplido → `done`; con rutinas no cumplidas y plazo abierto → `pending_challenge` con un reto de nivel igual a la prioridad más alta; con el plazo vencido → `lost` | Aplica las reglas aprobadas (un solo reto por día, plazo hasta las 23:59 del día siguiente) |
+| Mientras el reto está abierto, la racha no se rompe ni suma; al completarlo el día cuenta (`recovered`); si vence, el día se pierde y la racha se reinicia | "Completar el reto recupera la racha" |
+| Hoy muestra la tarjeta "N rutinas pendientes de ayer" con el botón "Reto" | Igual que el diseño |
+| Los días recuperados se muestran con el color terciario (cuadrícula de Hoy) y el icono de reto (Progreso) | La leyenda del diseño ya incluía "Reto" |
+| La reflexión del reto se guarda en `challenge_assignment.reflection`; aún no se muestra en la línea de tiempo de Progreso | Se hará en una rama aparte para mantener el cambio pequeño |
+| Los días ya cerrados antes de esta versión con rutinas no cumplidas pasan a `lost` | Su plazo ya venció; el único que puede tener reto es el de ayer |

@@ -29,6 +29,8 @@ class ProgressService {
   Future<ProgressData> load(DateTime now) async {
     final logs = await _dao.findLogs();
     final names = await _dao.findRoutineNames();
+    final recovered = await _dao.findDaysWithStatus('recovered');
+    final pending = await _dao.findDaysWithStatus('pending_challenge');
 
     final byDate = <String, List<RoutineStatus>>{};
     for (final log in logs) {
@@ -39,7 +41,12 @@ class ProgressService {
 
     final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
     return ProgressData(
-      summary: buildProgress(byDate, now),
+      summary: buildProgress(
+        byDate,
+        now,
+        recovered: recovered,
+        pending: pending,
+      ),
       timeline: [
         for (final log in logs)
           if (log.status != RoutineStatus.pending.name)
