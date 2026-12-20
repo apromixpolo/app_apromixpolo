@@ -83,3 +83,5 @@
 | La Bienvenida tiene 3 pasos: la idea (diseño), tu motivo y el permiso de uso | El diseño solo muestra el paso 1 ("Paso 1 de 3"); los pasos 2 y 3 siguen el mismo estilo y la ruta "Contarte mi motivo" |
 | La Bienvenida se considera terminada cuando `setting.personal_reason` deja de ser NULL; "Configurar después" guarda texto vacío | Evita cambiar la base de datos; el motivo vacío significa que no quiso escribirlo |
 | Quien ya usaba la app verá la Bienvenida una vez | Su `personal_reason` está en NULL |
+| La pantalla Reto de recuperación (`/recovery`) lee el reto pendiente de tipo `recover_streak` y, al completarlo con una reflexión, marca el día como `recovered`; si pasó el plazo, el reto vence y el día queda `lost` | Sigue las reglas aprobadas (plazo, un reto por día); la reflexión se guarda en `challenge_assignment.reflection` |
+| Esta rama no crea retos ni cambia la racha: la creación del reto de ayer, el aviso en Hoy y contar los días recuperados en la racha van en `feature/streak-challenges` | Cambios pequeños y revisables; así la pantalla ya se puede probar con datos |
