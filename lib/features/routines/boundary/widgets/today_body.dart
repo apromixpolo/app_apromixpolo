@@ -8,6 +8,7 @@ import '../../../../shared/labels.dart';
 import '../../controller/routine_providers.dart';
 import '../../controller/today_overview_providers.dart';
 import '../../controller/today_view_controller.dart';
+import '../../../gift_hour/boundary/widgets/gift_hour_card.dart';
 import 'today_column_selector.dart';
 import 'today_recovery_card.dart';
 import 'today_overview_cards.dart';
@@ -42,6 +43,8 @@ class TodayBody extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.lg),
                 TodayRecoveryCard(pending: pending),
               ],
+              const SizedBox(height: AppSpacing.lg),
+              const GiftHourCard(),
               const SizedBox(height: AppSpacing.lg),
               const TodayColumnSelector(),
               const SizedBox(height: AppSpacing.md),

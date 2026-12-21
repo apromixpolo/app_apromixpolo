@@ -17,8 +17,13 @@ class SettlementDao {
   /// Logs of days before [todayKey] that have no `day` row, by date.
   Future<Map<String, List<ClosedLog>>> findUnsettled(String todayKey) =>
       guardDb('findUnsettled', () async {
+        // A row `in_progress` only holds the gift hour of a day that was
+        // still open; the day itself is not settled.
         final settled = {
-          for (final d in await _db.select(_db.day).get()) ?d.date,
+          for (final d in await (_db.select(_db.day)
+                    ..where((d) => d.status.equals('in_progress').not()))
+                  .get())
+            ?d.date,
         };
         final rows = await (_db.select(_db.routineLog).join([
           innerJoin(
@@ -41,12 +46,20 @@ class SettlementDao {
         return byDate;
       });
 
+  /// Saves the status of a settled day. If the day has a row already (for
+  /// example with the gift hour), only its status changes.
   Future<void> insertDay(String date, String status) => guardDb(
         'insertDay',
-        () => _db.into(_db.day).insert(
-              DayCompanion.insert(date: Value(date), status: Value(status)),
-              mode: InsertMode.insertOrIgnore,
-            ),
+        () async {
+          final updated = await (_db.update(_db.day)
+                ..where((d) => d.date.equals(date)))
+              .write(DayCompanion(status: Value(status)));
+          if (updated == 0) {
+            await _db.into(_db.day).insert(
+                  DayCompanion.insert(date: Value(date), status: Value(status)),
+                );
+          }
+        },
       );
 
   /// Gives the challenge of [level] for the missed routine [logId].

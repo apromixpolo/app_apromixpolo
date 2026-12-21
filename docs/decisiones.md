@@ -91,3 +91,7 @@
 | Los días recuperados se muestran con el color terciario (cuadrícula de Hoy) y el icono de reto (Progreso) | La leyenda del diseño ya incluía "Reto" |
 | La reflexión del reto se guarda en `challenge_assignment.reflection`; aún no se muestra en la línea de tiempo de Progreso | Se hará en una rama aparte para mantener el cambio pequeño |
 | Los días ya cerrados antes de esta versión con rutinas no cumplidas pasan a `lost` | Su plazo ya venció; el único que puede tener reto es el de ayer |
+| La hora de regalo se guarda en `day.reward_hour_started_at`; el día de hoy se crea con estado `in_progress` al activarla y se "liquida" al día siguiente conservando la hora | Evita nuevas tablas; la liquidación trata `in_progress` como día sin cerrar |
+| La hora de regalo no se muestra en días sin rutinas; estados: bloqueada, lista, activa (cuenta regresiva) y terminada ("Tu hora de regalo terminó") | Regla aprobada: sin rutinas no hay regalo |
+| Activar la hora pide confirmación | Corre seguida y no se puede detener ni repetir ese día |
+| `giftHourActiveProvider` indica si la hora corre; los avisos de scroll y el límite diario deberán respetarla. El uso dentro de la hora todavía no se descuenta del total de "Redes sociales" en Hoy | El uso se guarda por día, no por hora; se resolverá con `feature/limit-enforcement` |

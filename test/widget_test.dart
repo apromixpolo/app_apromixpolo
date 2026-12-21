@@ -1,4 +1,6 @@
 import 'package:app_apromixpolo/app.dart';
+import 'package:app_apromixpolo/features/gift_hour/controller/gift_hour_providers.dart';
+import 'package:app_apromixpolo/features/gift_hour/entity/gift_hour_state.dart';
 import 'package:app_apromixpolo/features/onboarding/controller/onboarding_providers.dart';
 import 'package:app_apromixpolo/features/progress/controller/progress_providers.dart';
 import 'package:app_apromixpolo/features/routines/controller/routine_providers.dart';
@@ -21,6 +23,7 @@ void main() {
           todayRoutinesProvider.overrideWith((ref) => Stream.value([])),
           onboardingDoneValueProvider.overrideWithValue(true),
           pendingRecoveryProvider.overrideWithValue(null),
+          giftHourProvider.overrideWithValue(GiftHourState.none),
           isDarkThemeProvider.overrideWith((ref) => Stream.value(true)),
           // Never emits: the Progress screen stays in its loading state.
           progressProvider.overrideWith((ref) => const Stream.empty()),
