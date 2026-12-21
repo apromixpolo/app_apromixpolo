@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/platform/platform_providers.dart';
@@ -8,7 +9,6 @@ import '../../../../core/widgets/pill_tabs.dart';
 import '../../../routines/boundary/dialogs/app_picker_sheet.dart';
 import '../../controller/settings_providers.dart';
 import '../../service/settings_service.dart';
-import '../dialogs/settings_flows.dart';
 import 'settings_section.dart';
 
 /// Blacklisted apps and the daily limit they share.
@@ -94,7 +94,7 @@ class SettingsBlacklistSection extends ConsumerWidget {
                 child: Text(app.name, style: theme.textTheme.titleMedium),
               ),
               TextButton(
-                onPressed: () => SettingsFlows.explainRemoval(context, app),
+                onPressed: () => context.push('/blacklist-removal/${app.id}'),
                 child: const Text('Quitar'),
               ),
             ],

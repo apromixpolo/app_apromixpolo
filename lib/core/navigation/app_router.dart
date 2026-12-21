@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/challenges/boundary/pages/recovery_page.dart';
+import '../../features/challenges/boundary/pages/removal_page.dart';
 import '../../features/focus/boundary/pages/focus_page.dart';
 import '../../features/onboarding/boundary/pages/onboarding_page.dart';
 import '../../features/progress/boundary/pages/progress_page.dart';
@@ -73,6 +74,12 @@ GoRouter createRouter(ValueListenable<bool?> onboarded) {
       GoRoute(
         path: '/welcome',
         builder: (context, state) => const OnboardingPage(),
+      ),
+      GoRoute(
+        path: '/blacklist-removal/:appId',
+        builder: (context, state) => RemovalPage(
+          appId: int.parse(state.pathParameters['appId']!),
+        ),
       ),
       GoRoute(
         path: '/recovery',

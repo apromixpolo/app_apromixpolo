@@ -95,3 +95,5 @@
 | La hora de regalo no se muestra en días sin rutinas; estados: bloqueada, lista, activa (cuenta regresiva) y terminada ("Tu hora de regalo terminó") | Regla aprobada: sin rutinas no hay regalo |
 | Activar la hora pide confirmación | Corre seguida y no se puede detener ni repetir ese día |
 | `giftHourActiveProvider` indica si la hora corre; los avisos de scroll y el límite diario deberán respetarla. El uso dentro de la hora todavía no se descuenta del total de "Redes sociales" en Hoy | El uso se guarda por día, no por hora; se resolverá con `feature/limit-enforcement` |
+| Quitar una app de la lista negra abre la pantalla `/blacklist-removal/:appId`: reto de 15 min (nivel 3) con reflexión obligatoria; solo al completarlo se quita la app | Regla aprobada. Se puede cancelar sin consecuencias (`cancelled`) y no toca la racha |
+| El reto de quitar una app no tiene temporizador: igual que el de recuperación, exige escribir la reflexión | El diseño no muestra un cronómetro para los retos |
