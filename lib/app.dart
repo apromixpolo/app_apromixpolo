@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/controller/onboarding_providers.dart';
+import 'features/reminders/controller/reminder_providers.dart';
 import 'features/settings/controller/settings_providers.dart';
 
 class ApromixpoloApp extends ConsumerStatefulWidget {
@@ -17,10 +18,16 @@ class _ApromixpoloAppState extends ConsumerState<ApromixpoloApp> {
   /// Null until the welcome state is read from the database.
   final _onboarded = ValueNotifier<bool?>(null);
   late final _router = createRouter(_onboarded);
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    // The reminders are planned for the days ahead, so when the app comes
+    // back the plan is made again.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.invalidate(reminderSyncProvider),
+    );
     ref.listenManual(
       onboardingDoneValueProvider,
       (_, done) => _onboarded.value = done,
@@ -30,6 +37,7 @@ class _ApromixpoloAppState extends ConsumerState<ApromixpoloApp> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _router.dispose();
     _onboarded.dispose();
     super.dispose();
@@ -37,6 +45,7 @@ class _ApromixpoloAppState extends ConsumerState<ApromixpoloApp> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(reminderSyncProvider);
     return MaterialApp.router(
       title: 'apromixpolo',
       debugShowCheckedModeBanner: false,

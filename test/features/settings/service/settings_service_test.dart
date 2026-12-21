@@ -62,4 +62,13 @@ void main() {
     expect(await service.watchOnboardingDone().first, isTrue);
     expect(await service.watchPersonalReason().first, isNull);
   });
+
+  test('the routine reminders are off by default and can be turned on',
+      () async {
+    expect(await service.watchRemindersOn().first, isFalse);
+    await service.setRemindersOn(true);
+    expect(await service.watchRemindersOn().first, isTrue);
+    await service.setRemindersOn(false);
+    expect(await service.watchRemindersOn().first, isFalse);
+  });
 }

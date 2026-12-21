@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'notification_gateway.dart';
 import 'usage_service.dart';
 
 const _usageService = UsageService();
@@ -19,4 +20,10 @@ final appIconProvider = FutureProvider.family<Uint8List?, String>(
 
 final installedAppsProvider = FutureProvider<List<InstalledApp>>(
   (ref) => ref.watch(usageServiceProvider).installedApps(),
+);
+
+/// Android notifications. Shared by the modules that schedule or ask for
+/// them.
+final notificationGatewayProvider = Provider<NotificationGateway>(
+  (ref) => LocalNotificationGateway(),
 );

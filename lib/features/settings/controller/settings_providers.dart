@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/platform_providers.dart';
 import '../../../data/providers/database_provider.dart';
+import '../../../core/platform/platform_providers.dart' show notificationGatewayProvider;
 import '../control/blacklist_dao.dart';
 import '../control/setting_dao.dart';
 import '../control/user_data_dao.dart';
@@ -47,6 +48,29 @@ final smallNoticeOnProvider = StreamProvider<bool>(
 final fullscreenNoticeOnProvider = StreamProvider<bool>(
   (ref) => ref.watch(settingsServiceProvider).watchFullscreenNoticeOn(),
 );
+
+final remindersOnProvider = StreamProvider<bool>(
+  (ref) => ref.watch(settingsServiceProvider).watchRemindersOn(),
+);
+
+/// Turns the routine reminders on or off. Turning them on asks for the
+/// notification permission first: it returns false, and they stay off, if
+/// the user does not allow it.
+final setRemindersProvider = Provider((ref) {
+  return (bool on) async {
+    final settings = ref.read(settingsServiceProvider);
+    if (on) {
+      final granted =
+          await ref.read(notificationGatewayProvider).requestPermission();
+      if (!granted) {
+        await settings.setRemindersOn(false);
+        return false;
+      }
+    }
+    await settings.setRemindersOn(on);
+    return true;
+  };
+});
 
 final blacklistedAppsProvider = StreamProvider(
   (ref) => ref.watch(blacklistServiceProvider).watchAll(),

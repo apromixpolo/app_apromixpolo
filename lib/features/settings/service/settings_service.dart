@@ -28,6 +28,11 @@ class SettingsService {
   Stream<bool> watchFullscreenNoticeOn() =>
       _dao.watchSettings().map((s) => s.fullscreenNoticeMinutes > 0);
 
+  Stream<bool> watchRemindersOn() =>
+      _dao.watchSettings().map((s) => s.remindersEnabled == 1);
+
+  Future<void> setRemindersOn(bool on) => _dao.setRemindersEnabled(on);
+
   /// The welcome flow is done once the personal reason is saved. An empty
   /// reason means the user skipped writing it.
   Stream<bool> watchOnboardingDone() =>

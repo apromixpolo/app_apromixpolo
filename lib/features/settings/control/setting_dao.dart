@@ -22,6 +22,11 @@ class SettingDao extends BaseDao<Setting, SettingData> {
   Future<bool> setPersonalReason(String reason) =>
       update(rowId, SettingCompanion(personalReason: Value(reason)));
 
+  Future<bool> setRemindersEnabled(bool enabled) => update(
+        rowId,
+        SettingCompanion(remindersEnabled: Value(enabled ? 1 : 0)),
+      );
+
   Future<bool> setDailyLimit(int minutes) =>
       update(rowId, SettingCompanion(dailyLimitMinutes: Value(minutes)));
 

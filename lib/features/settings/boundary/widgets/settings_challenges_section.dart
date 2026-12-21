@@ -1,22 +1,45 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../controller/settings_providers.dart';
 import 'settings_section.dart';
 
 /// Reminders and the length of the recovery challenges.
-class SettingsChallengesSection extends StatelessWidget {
+class SettingsChallengesSection extends ConsumerWidget {
   const SettingsChallengesSection({super.key});
 
+  Future<void> _setReminders(
+    BuildContext context,
+    WidgetRef ref,
+    bool on,
+  ) async {
+    final done = await ref.read(setRemindersProvider)(on);
+    if (!done && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Para recibir recordatorios, permite las notificaciones en los '
+            'ajustes de Android.',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reminders = ref.watch(remindersOnProvider).value ?? false;
     return SettingsSection(
       title: 'Notificaciones y retos',
       children: [
-        const SettingsRow(
+        SettingsRow(
           title: 'Recordatorios de rutinas',
-          subtitle: 'Señal serena a la hora elegida, sin presión. '
-              'Próximamente.',
-          trailing: Switch(value: false, onChanged: null),
+          subtitle: 'Señal serena a la hora elegida, sin presión',
+          trailing: Switch(
+            value: reminders,
+            onChanged: (on) => _setReminders(context, ref, on),
+          ),
         ),
         const SettingsRow(
           title: 'Duración de retos de recuperación',

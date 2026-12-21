@@ -125,7 +125,8 @@ CREATE TABLE setting (
   small_notice_minutes      INTEGER NOT NULL DEFAULT 15,
   fullscreen_notice_minutes INTEGER NOT NULL DEFAULT 30,
   theme                     TEXT    NOT NULL DEFAULT 'dark' CHECK (theme IN ('dark','light')),
-  personal_reason           TEXT
+  personal_reason           TEXT,
+  reminders_enabled         INTEGER NOT NULL DEFAULT 0 CHECK (reminders_enabled IN (0,1))
 );
 
 -- Seed data (UI texts in Spanish)

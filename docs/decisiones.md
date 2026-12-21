@@ -97,3 +97,9 @@
 | `giftHourActiveProvider` indica si la hora corre; los avisos de scroll y el límite diario deberán respetarla. El uso dentro de la hora todavía no se descuenta del total de "Redes sociales" en Hoy | El uso se guarda por día, no por hora; se resolverá con `feature/limit-enforcement` |
 | Quitar una app de la lista negra abre la pantalla `/blacklist-removal/:appId`: reto de 15 min (nivel 3) con reflexión obligatoria; solo al completarlo se quita la app | Regla aprobada. Se puede cancelar sin consecuencias (`cancelled`) y no toca la racha |
 | El reto de quitar una app no tiene temporizador: igual que el de recuperación, exige escribir la reflexión | El diseño no muestra un cronómetro para los retos |
+| Los recordatorios de rutinas se guardan en `setting.reminders_enabled` (columna nueva, base de datos versión 3, apagado por defecto) | Respuesta del dueño: columna nueva; hay que regenerar `app_database.g.dart` con `dart run build_runner build --delete-conflicting-outputs` |
+| Las notificaciones usan `flutter_local_notifications` ^19.5.0 y `timezone` | Respuesta del dueño; se fija la versión 19 por su API conocida y porque funciona con la configuración actual de Android |
+| Se programan los próximos 14 días de recordatorios y se vuelve a planear al abrir la app, al volver a primer plano y cuando cambian rutinas o su estado | Evita repeticiones semanales y no necesita saber la zona horaria; si no abres la app en 14 días, los recordatorios se acaban |
+| Los recordatorios son inexactos (`inexactAllowWhileIdle`) y de importancia normal | No requieren el permiso de alarmas exactas; la señal es serena y puede tardar unos minutos |
+| Una rutina ya cumplida hoy no vuelve a recordarse hoy; el texto ofrece la versión mínima si existe | "Sin presión" |
+| Si el usuario niega el permiso de notificaciones, el interruptor queda apagado y se explica qué hacer | Si luego lo revoca en Android, el interruptor sigue encendido pero no llegan avisos |

@@ -9,7 +9,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'apromixpolo'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -20,6 +20,9 @@ class AppDatabase extends _$AppDatabase {
         onUpgrade: (migrator, from, to) async {
           if (from < 2) {
             await migrator.addColumn(routineLog, routineLog.note);
+          }
+          if (from < 3) {
+            await migrator.addColumn(setting, setting.remindersEnabled);
           }
         },
         beforeOpen: (details) async {
