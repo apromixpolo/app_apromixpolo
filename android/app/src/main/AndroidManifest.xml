@@ -41,6 +41,14 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Pauses apps the user chose to avoid during a focus session" />
         </service>
+        <service
+            android:name=".ScrollGuardService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Warns about long scrolling in the apps the user chose to avoid" />
+        </service>
         <!-- Routine reminders (flutter_local_notifications). The boot receiver
              schedules them again after the phone restarts. -->
         <receiver

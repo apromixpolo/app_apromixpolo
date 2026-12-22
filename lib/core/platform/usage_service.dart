@@ -89,6 +89,53 @@ class UsageService {
         'endsAt': endsAt.millisecondsSinceEpoch,
       });
 
+  /// Sends the settings of the scroll notices to Android and starts the
+  /// guard. See ScrollGuardService.kt.
+  Future<void> configureScrollGuard({
+    required List<String> packages,
+    required int smallMinutes,
+    required int fullMinutes,
+    required int limitMinutes,
+    required DateTime? giftUntil,
+    required String routineName,
+    required String routineMinimum,
+    required String routineReason,
+    required int streak,
+  }) async {
+    try {
+      await _channel.invokeMethod<void>('configureScrollGuard', {
+        'packages': packages,
+        'smallMinutes': smallMinutes,
+        'fullMinutes': fullMinutes,
+        'limitMinutes': limitMinutes,
+        'giftUntil': giftUntil?.millisecondsSinceEpoch ?? 0,
+        'routineName': routineName,
+        'routineMinimum': routineMinimum,
+        'routineReason': routineReason,
+        'streak': streak,
+      });
+    } on MissingPluginException {
+      // Not running on Android (tests).
+    }
+  }
+
+  Future<void> stopScrollGuard() async {
+    try {
+      await _channel.invokeMethod<void>('stopScrollGuard');
+    } on MissingPluginException {
+      // Not running on Android (tests).
+    }
+  }
+
+  /// Route asked by a scroll notice ('/today', '/focus'), once.
+  Future<String?> takeLaunchRoute() async {
+    try {
+      return await _channel.invokeMethod<String>('takeLaunchRoute');
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
   Future<void> stopBlocking() => _channel.invokeMethod<void>('stopBlocking');
 
   Future<void> openSettings() =>

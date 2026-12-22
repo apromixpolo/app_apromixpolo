@@ -12,6 +12,19 @@ import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
+    /** Route asked by a notice of the scroll guard; the app takes it once. */
+    private var launchRoute: String? = null
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        launchRoute = intent?.getStringExtra("route")
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra("route")?.let { launchRoute = it }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val usage = UsageReader(this)
@@ -62,6 +75,29 @@ class MainActivity : FlutterActivity() {
                     "stopBlocking" -> {
                         stopService(Intent(this, WatchService::class.java))
                         result.success(null)
+                    }
+                    "configureScrollGuard" -> {
+                        val args = call.arguments as? Map<*, *>
+                        if (args == null) {
+                            result.error("bad_args", "A configuration is required", null)
+                        } else {
+                            ScrollGuardConfig.fromArguments(args).save(this)
+                            val intent = Intent(this, ScrollGuardService::class.java)
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                startForegroundService(intent)
+                            } else {
+                                startService(intent)
+                            }
+                            result.success(null)
+                        }
+                    }
+                    "stopScrollGuard" -> {
+                        stopService(Intent(this, ScrollGuardService::class.java))
+                        result.success(null)
+                    }
+                    "takeLaunchRoute" -> {
+                        result.success(launchRoute)
+                        launchRoute = null
                     }
                     "openUsageSettings" -> {
                         startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))

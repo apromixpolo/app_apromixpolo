@@ -103,3 +103,11 @@
 | Los recordatorios son inexactos (`inexactAllowWhileIdle`) y de importancia normal | No requieren el permiso de alarmas exactas; la señal es serena y puede tardar unos minutos |
 | Una rutina ya cumplida hoy no vuelve a recordarse hoy; el texto ofrece la versión mínima si existe | "Sin presión" |
 | Si el usuario niega el permiso de notificaciones, el interruptor queda apagado y se explica qué hacer | Si luego lo revoca en Android, el interruptor sigue encendido pero no llegan avisos |
+| Los avisos de scroll los da un servicio nativo propio (`ScrollGuardService`) que cuenta el tiempo seguido en las apps de la lista negra; las reglas de tiempo están en `ScrollRules.kt` con pruebas JUnit | Las reglas aprobadas: aviso pequeño a los 15 min, pausa a pantalla completa a los 30, "5 min más" 2 veces y luego la pantalla completa |
+| "Seguidos" = sin salir de las apps de la lista negra más de 2 minutos; los "5 min más" y la cuenta se reinician al salir | Android no dice cuándo se "deja" el scroll; 2 min evita reiniciar por un cambio breve de app |
+| Los avisos no salen durante una sesión de concentración (ya tiene su pantalla de pausa) ni durante la hora de regalo | Reglas de concentración y de hora de regalo |
+| Las dos pantallas siguen el diseño con vistas nativas (colores del tema oscuro); no usan las fuentes de la app | No hay motor de Flutter con la app cerrada |
+| Pausa a pantalla completa: "Volver a mi rutina" abre Hoy; "Ir a concentración" abre Concentración (el diseño dice "Iniciar 10 min de concentración", pero iniciar solo requiere elegir la rutina) | Se evita iniciar una sesión sin que el usuario la configure |
+| El motivo opcional (Cansancio, Aburrimiento, Inercia) se guarda en el teléfono (preferencias, últimos 200); aún no se muestra | Se mostrará en una rama aparte |
+| La rutina que menciona la pausa es la próxima pendiente de hoy; el texto del límite diario usa el uso de hoy en la lista negra | Igual que el diseño. Superar el límite diario aún no avisa: va en `feature/limit-enforcement` |
+| Esta versión cambia el `AndroidManifest` y el Kotlin: hay que reinstalar la app (no basta recargar) | Servicio nuevo en primer plano |

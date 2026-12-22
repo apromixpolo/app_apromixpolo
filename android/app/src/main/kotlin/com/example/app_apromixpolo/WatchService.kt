@@ -29,6 +29,12 @@ import android.widget.TextView
  * the foreground, a pause screen is shown. The user can continue.
  */
 class WatchService : Service() {
+    companion object {
+        /** True while a focus session is guarded. The scroll guard stays quiet then. */
+        @Volatile
+        var running = false
+    }
+
     private val handler = Handler(Looper.getMainLooper())
     private var blocked = emptySet<String>()
     private var label = ""
@@ -59,6 +65,7 @@ class WatchService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        running = true
         startInForeground()
         handler.removeCallbacks(tick)
         hideOverlay()
@@ -70,6 +77,7 @@ class WatchService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
         handler.removeCallbacks(tick)
         hideOverlay()
         super.onDestroy()
