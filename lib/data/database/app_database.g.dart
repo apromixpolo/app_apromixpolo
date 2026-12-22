@@ -4381,6 +4381,19 @@ class Setting extends Table with TableInfo<Setting, SettingData> {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  static const VerificationMeta _remindersEnabledMeta = const VerificationMeta(
+    'remindersEnabled',
+  );
+  late final GeneratedColumn<int> remindersEnabled = GeneratedColumn<int>(
+    'reminders_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints:
+        'NOT NULL DEFAULT 0 CHECK (reminders_enabled IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4389,6 +4402,7 @@ class Setting extends Table with TableInfo<Setting, SettingData> {
     fullscreenNoticeMinutes,
     theme,
     personalReason,
+    remindersEnabled,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4447,6 +4461,15 @@ class Setting extends Table with TableInfo<Setting, SettingData> {
         ),
       );
     }
+    if (data.containsKey('reminders_enabled')) {
+      context.handle(
+        _remindersEnabledMeta,
+        remindersEnabled.isAcceptableOrUnknown(
+          data['reminders_enabled']!,
+          _remindersEnabledMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4480,6 +4503,10 @@ class Setting extends Table with TableInfo<Setting, SettingData> {
         DriftSqlType.string,
         data['${effectivePrefix}personal_reason'],
       ),
+      remindersEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminders_enabled'],
+      )!,
     );
   }
 
@@ -4499,6 +4526,7 @@ class SettingData extends DataClass implements Insertable<SettingData> {
   final int fullscreenNoticeMinutes;
   final String theme;
   final String? personalReason;
+  final int remindersEnabled;
   const SettingData({
     required this.id,
     required this.dailyLimitMinutes,
@@ -4506,6 +4534,7 @@ class SettingData extends DataClass implements Insertable<SettingData> {
     required this.fullscreenNoticeMinutes,
     required this.theme,
     this.personalReason,
+    required this.remindersEnabled,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4518,6 +4547,7 @@ class SettingData extends DataClass implements Insertable<SettingData> {
     if (!nullToAbsent || personalReason != null) {
       map['personal_reason'] = Variable<String>(personalReason);
     }
+    map['reminders_enabled'] = Variable<int>(remindersEnabled);
     return map;
   }
 
@@ -4531,6 +4561,7 @@ class SettingData extends DataClass implements Insertable<SettingData> {
       personalReason: personalReason == null && nullToAbsent
           ? const Value.absent()
           : Value(personalReason),
+      remindersEnabled: Value(remindersEnabled),
     );
   }
 
@@ -4550,6 +4581,7 @@ class SettingData extends DataClass implements Insertable<SettingData> {
       ),
       theme: serializer.fromJson<String>(json['theme']),
       personalReason: serializer.fromJson<String?>(json['personal_reason']),
+      remindersEnabled: serializer.fromJson<int>(json['reminders_enabled']),
     );
   }
   @override
@@ -4564,6 +4596,7 @@ class SettingData extends DataClass implements Insertable<SettingData> {
       ),
       'theme': serializer.toJson<String>(theme),
       'personal_reason': serializer.toJson<String?>(personalReason),
+      'reminders_enabled': serializer.toJson<int>(remindersEnabled),
     };
   }
 
@@ -4574,6 +4607,7 @@ class SettingData extends DataClass implements Insertable<SettingData> {
     int? fullscreenNoticeMinutes,
     String? theme,
     Value<String?> personalReason = const Value.absent(),
+    int? remindersEnabled,
   }) => SettingData(
     id: id ?? this.id,
     dailyLimitMinutes: dailyLimitMinutes ?? this.dailyLimitMinutes,
@@ -4584,6 +4618,7 @@ class SettingData extends DataClass implements Insertable<SettingData> {
     personalReason: personalReason.present
         ? personalReason.value
         : this.personalReason,
+    remindersEnabled: remindersEnabled ?? this.remindersEnabled,
   );
   SettingData copyWithCompanion(SettingCompanion data) {
     return SettingData(
@@ -4601,6 +4636,9 @@ class SettingData extends DataClass implements Insertable<SettingData> {
       personalReason: data.personalReason.present
           ? data.personalReason.value
           : this.personalReason,
+      remindersEnabled: data.remindersEnabled.present
+          ? data.remindersEnabled.value
+          : this.remindersEnabled,
     );
   }
 
@@ -4612,7 +4650,8 @@ class SettingData extends DataClass implements Insertable<SettingData> {
           ..write('smallNoticeMinutes: $smallNoticeMinutes, ')
           ..write('fullscreenNoticeMinutes: $fullscreenNoticeMinutes, ')
           ..write('theme: $theme, ')
-          ..write('personalReason: $personalReason')
+          ..write('personalReason: $personalReason, ')
+          ..write('remindersEnabled: $remindersEnabled')
           ..write(')'))
         .toString();
   }
@@ -4625,6 +4664,7 @@ class SettingData extends DataClass implements Insertable<SettingData> {
     fullscreenNoticeMinutes,
     theme,
     personalReason,
+    remindersEnabled,
   );
   @override
   bool operator ==(Object other) =>
@@ -4635,7 +4675,8 @@ class SettingData extends DataClass implements Insertable<SettingData> {
           other.smallNoticeMinutes == this.smallNoticeMinutes &&
           other.fullscreenNoticeMinutes == this.fullscreenNoticeMinutes &&
           other.theme == this.theme &&
-          other.personalReason == this.personalReason);
+          other.personalReason == this.personalReason &&
+          other.remindersEnabled == this.remindersEnabled);
 }
 
 class SettingCompanion extends UpdateCompanion<SettingData> {
@@ -4645,6 +4686,7 @@ class SettingCompanion extends UpdateCompanion<SettingData> {
   final Value<int> fullscreenNoticeMinutes;
   final Value<String> theme;
   final Value<String?> personalReason;
+  final Value<int> remindersEnabled;
   const SettingCompanion({
     this.id = const Value.absent(),
     this.dailyLimitMinutes = const Value.absent(),
@@ -4652,6 +4694,7 @@ class SettingCompanion extends UpdateCompanion<SettingData> {
     this.fullscreenNoticeMinutes = const Value.absent(),
     this.theme = const Value.absent(),
     this.personalReason = const Value.absent(),
+    this.remindersEnabled = const Value.absent(),
   });
   SettingCompanion.insert({
     this.id = const Value.absent(),
@@ -4660,6 +4703,7 @@ class SettingCompanion extends UpdateCompanion<SettingData> {
     this.fullscreenNoticeMinutes = const Value.absent(),
     this.theme = const Value.absent(),
     this.personalReason = const Value.absent(),
+    this.remindersEnabled = const Value.absent(),
   });
   static Insertable<SettingData> custom({
     Expression<int>? id,
@@ -4668,6 +4712,7 @@ class SettingCompanion extends UpdateCompanion<SettingData> {
     Expression<int>? fullscreenNoticeMinutes,
     Expression<String>? theme,
     Expression<String>? personalReason,
+    Expression<int>? remindersEnabled,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4678,6 +4723,7 @@ class SettingCompanion extends UpdateCompanion<SettingData> {
         'fullscreen_notice_minutes': fullscreenNoticeMinutes,
       if (theme != null) 'theme': theme,
       if (personalReason != null) 'personal_reason': personalReason,
+      if (remindersEnabled != null) 'reminders_enabled': remindersEnabled,
     });
   }
 
@@ -4688,6 +4734,7 @@ class SettingCompanion extends UpdateCompanion<SettingData> {
     Value<int>? fullscreenNoticeMinutes,
     Value<String>? theme,
     Value<String?>? personalReason,
+    Value<int>? remindersEnabled,
   }) {
     return SettingCompanion(
       id: id ?? this.id,
@@ -4697,6 +4744,7 @@ class SettingCompanion extends UpdateCompanion<SettingData> {
           fullscreenNoticeMinutes ?? this.fullscreenNoticeMinutes,
       theme: theme ?? this.theme,
       personalReason: personalReason ?? this.personalReason,
+      remindersEnabled: remindersEnabled ?? this.remindersEnabled,
     );
   }
 
@@ -4723,6 +4771,9 @@ class SettingCompanion extends UpdateCompanion<SettingData> {
     if (personalReason.present) {
       map['personal_reason'] = Variable<String>(personalReason.value);
     }
+    if (remindersEnabled.present) {
+      map['reminders_enabled'] = Variable<int>(remindersEnabled.value);
+    }
     return map;
   }
 
@@ -4734,7 +4785,8 @@ class SettingCompanion extends UpdateCompanion<SettingData> {
           ..write('smallNoticeMinutes: $smallNoticeMinutes, ')
           ..write('fullscreenNoticeMinutes: $fullscreenNoticeMinutes, ')
           ..write('theme: $theme, ')
-          ..write('personalReason: $personalReason')
+          ..write('personalReason: $personalReason, ')
+          ..write('remindersEnabled: $remindersEnabled')
           ..write(')'))
         .toString();
   }
@@ -9956,6 +10008,7 @@ typedef $SettingCreateCompanionBuilder = SettingCompanion Function({
   Value<int> fullscreenNoticeMinutes,
   Value<String> theme,
   Value<String?> personalReason,
+  Value<int> remindersEnabled,
 });
 typedef $SettingUpdateCompanionBuilder = SettingCompanion Function({
   Value<int> id,
@@ -9964,6 +10017,7 @@ typedef $SettingUpdateCompanionBuilder = SettingCompanion Function({
   Value<int> fullscreenNoticeMinutes,
   Value<String> theme,
   Value<String?> personalReason,
+  Value<int> remindersEnabled,
 });
 
 class $SettingFilterComposer extends Composer<_$AppDatabase, Setting> {
@@ -10001,6 +10055,11 @@ class $SettingFilterComposer extends Composer<_$AppDatabase, Setting> {
 
   ColumnFilters<String> get personalReason => $composableBuilder(
     column: $table.personalReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remindersEnabled => $composableBuilder(
+    column: $table.remindersEnabled,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -10042,6 +10101,11 @@ class $SettingOrderingComposer extends Composer<_$AppDatabase, Setting> {
     column: $table.personalReason,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get remindersEnabled => $composableBuilder(
+    column: $table.remindersEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $SettingAnnotationComposer extends Composer<_$AppDatabase, Setting> {
@@ -10075,6 +10139,11 @@ class $SettingAnnotationComposer extends Composer<_$AppDatabase, Setting> {
 
   GeneratedColumn<String> get personalReason => $composableBuilder(
     column: $table.personalReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remindersEnabled => $composableBuilder(
+    column: $table.remindersEnabled,
     builder: (column) => column,
   );
 }
@@ -10113,6 +10182,7 @@ class $SettingTableManager
                 Value<int> fullscreenNoticeMinutes = const Value.absent(),
                 Value<String> theme = const Value.absent(),
                 Value<String?> personalReason = const Value.absent(),
+                Value<int> remindersEnabled = const Value.absent(),
               }) => SettingCompanion(
                 id: id,
                 dailyLimitMinutes: dailyLimitMinutes,
@@ -10120,6 +10190,7 @@ class $SettingTableManager
                 fullscreenNoticeMinutes: fullscreenNoticeMinutes,
                 theme: theme,
                 personalReason: personalReason,
+                remindersEnabled: remindersEnabled,
               ),
           createCompanionCallback:
               ({
@@ -10129,6 +10200,7 @@ class $SettingTableManager
                 Value<int> fullscreenNoticeMinutes = const Value.absent(),
                 Value<String> theme = const Value.absent(),
                 Value<String?> personalReason = const Value.absent(),
+                Value<int> remindersEnabled = const Value.absent(),
               }) => SettingCompanion.insert(
                 id: id,
                 dailyLimitMinutes: dailyLimitMinutes,
@@ -10136,6 +10208,7 @@ class $SettingTableManager
                 fullscreenNoticeMinutes: fullscreenNoticeMinutes,
                 theme: theme,
                 personalReason: personalReason,
+                remindersEnabled: remindersEnabled,
               ),
           withReferenceMapper: (p0) => p0
               .map(
