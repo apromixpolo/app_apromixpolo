@@ -31,5 +31,14 @@ Ya están en `docs/reglas-de-negocio.md`, salvo las marcadas como nuevas, que qu
 6. Quitar apps de la lista negra solo con un reto de 15 min.
 7. Anuncios discretos ("Patrocinado"): **quitados por ahora**; se hablará de ellos más adelante.
 
-## Se programan en ramas propias (necesitan las tablas `day` y `challenge_assignment`)
-`feature/streak-challenges` (reto pendiente de ayer, recuperar racha) y `feature/gift-hour` (hora de regalo). La pantalla Hoy los mostrará cuando existan.
+## Ramas posteriores al diseño
+| Rama | Qué hizo |
+|---|---|
+| `feature/streak-challenges` | Cierre de días, reto pendiente de ayer, racha con días recuperados |
+| `feature/gift-hour` | Hora de regalo en Hoy |
+| `feature/blacklist-removal` | Quitar apps de la lista negra con reto de 15 min |
+| `feature/routine-reminders` | Notificaciones de rutinas |
+| `feature/limit-enforcement` | Aviso al llegar al límite diario |
+
+## Estado: todas las pantallas del PDF están implementadas
+Pendientes menores (ver `docs/decisiones.md`): reflexión del reto en la línea de tiempo, apps opcionales y emoción en Concentración, restar la hora de regalo del total de "Redes sociales", y los anuncios.

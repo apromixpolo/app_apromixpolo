@@ -16,7 +16,7 @@ SQLite con Drift. El esquema completo está en [database.sql](database.sql).
 | focus_session_app | Apps limitadas en cada sesión |
 | day | Estado de cada día y hora de regalo |
 | daily_usage | Minutos por app y día |
-| setting | Ajustes (una sola fila) |
+| setting | Ajustes (una sola fila): tema, límite diario, avisos de scroll (0 = apagado), `reminders_enabled`, `personal_reason` (NULL = falta la Bienvenida) |
 
 La racha, el kanban, la línea de tiempo y las gráficas se calculan; no se guardan.
 
