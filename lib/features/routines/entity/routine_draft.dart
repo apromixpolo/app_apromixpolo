@@ -29,6 +29,7 @@ class RoutineDraft {
     required this.priority,
     required this.weekdays,
     this.time,
+    this.endTime,
     this.minimumVersion,
     this.autoStart = false,
     this.subtasks = const [],
@@ -41,6 +42,9 @@ class RoutineDraft {
   final int priority;
   final Set<int> weekdays;
   final String? time;
+
+  /// 'HH:MM', after [time]. Optional: it makes the routine a period.
+  final String? endTime;
   final String? minimumVersion;
   final bool autoStart;
   final List<SubtaskDraft> subtasks;

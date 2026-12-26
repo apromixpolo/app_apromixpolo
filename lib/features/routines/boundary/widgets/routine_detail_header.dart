@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../shared/labels.dart';
 import '../../controller/routine_providers.dart';
+import '../../service/routine_rules.dart';
 import '../../entity/board_column.dart';
 import '../../entity/routine_apps.dart';
 import '../../entity/today_routine.dart';
@@ -33,7 +34,11 @@ class RoutineDetailHeader extends ConsumerWidget {
             children: [
               Tag(icon: Icons.flag, label: priorityLabels[routine.priority]!),
               if (routine.time != null)
-                Tag(icon: Icons.schedule, label: routine.time!, mono: true),
+                Tag(
+                  icon: Icons.schedule,
+                  label: periodLabel(routine.time, routine.endTime)!,
+                  mono: true,
+                ),
               const Spacer(),
               _StateChip(column: item.column),
             ],

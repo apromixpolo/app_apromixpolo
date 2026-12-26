@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../shared/labels.dart';
+import '../../service/routine_rules.dart';
 import '../../entity/today_routine.dart';
 
 /// A routine of today in the board, with the buttons to start it or use
@@ -38,7 +39,11 @@ class RoutineCard extends StatelessWidget {
             children: [
               Tag(icon: Icons.flag, label: priorityLabels[routine.priority]!),
               if (routine.time != null)
-                Tag(icon: Icons.schedule, label: routine.time!, mono: true),
+                Tag(
+                  icon: Icons.schedule,
+                  label: periodLabel(routine.time, routine.endTime)!,
+                  mono: true,
+                ),
             ],
           ),
           Text(routine.name, style: theme.textTheme.headlineMedium),

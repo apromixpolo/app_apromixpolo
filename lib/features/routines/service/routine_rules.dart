@@ -8,6 +8,29 @@ import '../entity/today_routine.dart';
 Set<int> parseWeekdays(String value) =>
     value.split(',').map(int.tryParse).whereType<int>().toSet();
 
+/// Text of the period: '07:30 – 08:15', or just the start time.
+String? periodLabel(String? time, String? endTime) {
+  if (time == null) return null;
+  return endTime == null ? time : '$time – $endTime';
+}
+
+/// Null if the period is valid; otherwise the message to show. Both times
+/// are 'HH:MM' of the same day, so the end must be after the start.
+String? periodError(String? time, String? endTime) {
+  if (endTime == null) return null;
+  if (time == null) return 'Elige primero la hora de inicio.';
+  return endTime.compareTo(time) > 0
+      ? null
+      : 'La hora de fin debe ser después del inicio.';
+}
+
+/// True when [nowTime] ('HH:MM') is inside the period: from the start up to,
+/// not including, the end. A routine without end has no period.
+bool isInPeriod(String? time, String? endTime, String nowTime) {
+  if (time == null || endTime == null) return false;
+  return nowTime.compareTo(time) >= 0 && nowTime.compareTo(endTime) < 0;
+}
+
 String formatWeekdays(Set<int> days) => (days.toList()..sort()).join(',');
 
 /// Status after checking or unchecking a subtask.

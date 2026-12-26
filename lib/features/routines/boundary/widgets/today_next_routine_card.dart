@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/labels.dart';
+import '../../service/routine_rules.dart';
 import '../../entity/board_column.dart';
 import '../../entity/today_routine.dart';
 import 'today_overview_cards.dart';
@@ -46,7 +47,7 @@ class TodayNextRoutineCard extends StatelessWidget {
           ),
           Text(
             [
-              ?next.routine.time,
+              ?periodLabel(next.routine.time, next.routine.endTime),
               priorityLabels[next.routine.priority]!,
             ].join(' · '),
             style: muted,

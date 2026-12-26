@@ -38,6 +38,7 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
   Set<int> _weekdays = {1, 2, 3, 4, 5};
   int _priority = 2;
   String? _time;
+  String? _endTime;
   bool _autoStart = false;
   bool _loading = false;
   bool _saving = false;
@@ -97,6 +98,7 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
       _weekdays = parseWeekdays(routine.weekdays);
       _priority = routine.priority;
       _time = routine.time;
+      _endTime = routine.endTime;
       _autoStart = routine.autoStart == 1;
       _subtasks.addAll(
         subtasks.map((s) => SubtaskField(id: s.id, name: s.name)),
@@ -130,20 +132,27 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
     super.dispose();
   }
 
-  Future<void> _pickTime() async {
-    final parts = _time?.split(':');
+  Future<String?> _askTime(String? current) async {
+    final parts = current?.split(':');
     final picked = await showTimePicker(
       context: context,
       initialTime: parts == null
           ? TimeOfDay.now()
           : TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
     );
-    if (picked == null || !mounted) return;
-    setState(
-      () => _time =
-          '${picked.hour.toString().padLeft(2, '0')}:'
-          '${picked.minute.toString().padLeft(2, '0')}',
-    );
+    if (picked == null || !mounted) return null;
+    return '${picked.hour.toString().padLeft(2, '0')}:'
+        '${picked.minute.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _pickTime() async {
+    final value = await _askTime(_time);
+    if (value != null) setState(() => _time = value);
+  }
+
+  Future<void> _pickEndTime() async {
+    final value = await _askTime(_endTime);
+    if (value != null) setState(() => _endTime = value);
   }
 
   void _showMessage(String text) =>
@@ -161,6 +170,9 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
       return _showMessage('La activación automática necesita una hora.');
     }
 
+    final periodProblem = periodError(_time, _endTime);
+    if (periodProblem != null) return _showMessage(periodProblem);
+
     setState(() => _saving = true);
     await ref.read(routineEditActionsProvider).save(
           RoutineDraft(
@@ -170,6 +182,7 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
             priority: _priority,
             weekdays: _weekdays,
             time: _time,
+            endTime: _endTime,
             minimumVersion: _optional(_minimum),
             autoStart: _autoStart,
             subtasks: [
@@ -308,6 +321,7 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
                       weekdays: _weekdays,
                       autoStart: _autoStart,
                       time: _time,
+                      endTime: _endTime,
                       onWeekdayChanged: (day, selected) => setState(
                         () => selected
                             ? _weekdays.add(day)
@@ -316,6 +330,8 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
                       onAutoStartChanged: (value) =>
                           setState(() => _autoStart = value),
                       onPickTime: _pickTime,
+                      onPickEndTime: _pickEndTime,
+                      onClearEndTime: () => setState(() => _endTime = null),
                     ),
                     _labeled(
                       'Prioridad y reto de recuperación',

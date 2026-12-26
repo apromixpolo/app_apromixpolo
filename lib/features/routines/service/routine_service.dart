@@ -55,6 +55,7 @@ class RoutineService {
         priority: Value(draft.priority),
         weekdays: Value(formatWeekdays(draft.weekdays)),
         time: Value(draft.time),
+        endTime: Value(draft.endTime),
         minimumVersion: Value(draft.minimumVersion),
         autoStart: Value(draft.autoStart ? 1 : 0),
       );

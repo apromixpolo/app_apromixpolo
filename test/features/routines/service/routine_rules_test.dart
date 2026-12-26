@@ -58,4 +58,28 @@ void main() {
     expect(nextRoutine(items, '20:00')!.routine.id, 2);
     expect(nextRoutine([items[0]], '08:00'), isNull);
   });
+
+  group('period', () {
+    test('the label shows the start and the end', () {
+      expect(periodLabel('07:30', '08:15'), '07:30 – 08:15');
+      expect(periodLabel('07:30', null), '07:30');
+      expect(periodLabel(null, null), isNull);
+    });
+
+    test('the end must be after the start', () {
+      expect(periodError('07:30', '08:15'), isNull);
+      expect(periodError('07:30', null), isNull);
+      expect(periodError('08:00', '08:00'), isNotNull);
+      expect(periodError('08:00', '07:00'), isNotNull);
+      expect(periodError(null, '07:00'), isNotNull);
+    });
+
+    test('inside the period from the start up to the end', () {
+      expect(isInPeriod('07:30', '08:15', '07:29'), isFalse);
+      expect(isInPeriod('07:30', '08:15', '07:30'), isTrue);
+      expect(isInPeriod('07:30', '08:15', '08:14'), isTrue);
+      expect(isInPeriod('07:30', '08:15', '08:15'), isFalse);
+      expect(isInPeriod('07:30', null, '07:45'), isFalse);
+    });
+  });
 }

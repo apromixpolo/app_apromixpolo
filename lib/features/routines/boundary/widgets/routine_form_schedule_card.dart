@@ -11,17 +11,23 @@ class RoutineFormScheduleCard extends StatelessWidget {
     required this.weekdays,
     required this.autoStart,
     required this.time,
+    required this.endTime,
     required this.onWeekdayChanged,
     required this.onAutoStartChanged,
     required this.onPickTime,
+    required this.onPickEndTime,
+    required this.onClearEndTime,
   });
 
   final Set<int> weekdays;
   final bool autoStart;
   final String? time;
+  final String? endTime;
   final void Function(int day, bool selected) onWeekdayChanged;
   final ValueChanged<bool> onAutoStartChanged;
   final VoidCallback onPickTime;
+  final VoidCallback onPickEndTime;
+  final VoidCallback onClearEndTime;
 
   @override
   Widget build(BuildContext context) {
@@ -91,32 +97,34 @@ class RoutineFormScheduleCard extends StatelessWidget {
                 ),
             ],
           ),
-          InkWell(
-            borderRadius: BorderRadius.circular(AppShapes.field),
-            onTap: onPickTime,
-            child: Container(
-              height: AppSpacing.touchTarget + 4,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(AppShapes.field),
-                border: Border.all(color: scheme.outlineVariant),
+          _TimeField(value: time, hint: 'Elegir hora', onTap: onPickTime),
+          const Divider(),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Hora de fin', style: theme.textTheme.titleMedium),
+                    Text(
+                      'Opcional. Durante el periodo se pausan las apps de '
+                      'la lista negra y las que te distraen en esta rutina.',
+                      style: muted,
+                    ),
+                  ],
+                ),
               ),
-              child: Row(
-                spacing: AppSpacing.md,
-                children: [
-                  Icon(Icons.schedule, color: scheme.primary),
-                  Text(
-                    time ?? 'Elegir hora',
-                    style: time == null
-                        ? theme.textTheme.bodyLarge?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          )
-                        : AppNumbers.metric,
-                  ),
-                ],
-              ),
-            ),
+              if (endTime != null)
+                TextButton(
+                  onPressed: onClearEndTime,
+                  child: const Text('Quitar'),
+                ),
+            ],
+          ),
+          _TimeField(
+            value: endTime,
+            hint: time == null ? 'Elige primero la hora' : 'Elegir hora de fin',
+            onTap: time == null ? null : onPickEndTime,
           ),
         ],
       ),
@@ -158,6 +166,47 @@ class _DayButton extends StatelessWidget {
                   color: selected ? scheme.onPrimary : scheme.onSurfaceVariant,
                 ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TimeField extends StatelessWidget {
+  const _TimeField({required this.value, required this.hint, required this.onTap});
+
+  final String? value;
+  final String hint;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppShapes.field),
+      onTap: onTap,
+      child: Container(
+        height: AppSpacing.touchTarget + 4,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(AppShapes.field),
+          border: Border.all(color: scheme.outlineVariant),
+        ),
+        child: Row(
+          spacing: AppSpacing.md,
+          children: [
+            Icon(Icons.schedule, color: scheme.primary),
+            Text(
+              value ?? hint,
+              style: value == null
+                  ? theme.textTheme.bodyLarge?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    )
+                  : AppNumbers.metric,
+            ),
+          ],
         ),
       ),
     );

@@ -7,11 +7,13 @@ CREATE TABLE routine (
   priority                  INTEGER NOT NULL CHECK (priority BETWEEN 1 AND 3),
   weekdays                  TEXT    NOT NULL,          -- '1,3,5' (1 = Monday)
   time              TEXT,                   -- 'HH:MM'
+  end_time          TEXT,                   -- 'HH:MM', end of the period (blocks distracting apps)
   minimum_version    TEXT,
   auto_start                INTEGER NOT NULL DEFAULT 0 CHECK (auto_start IN (0,1)),
   is_active                 INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
   created_at                TEXT    NOT NULL DEFAULT (datetime('now','localtime')),
-  CHECK (auto_start = 0 OR time IS NOT NULL)
+  CHECK (auto_start = 0 OR time IS NOT NULL),
+  CHECK (end_time IS NULL OR time IS NOT NULL)
 );
 
 CREATE TABLE subtask (
