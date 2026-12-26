@@ -127,6 +127,49 @@ object ScrollOverlays {
         return card
     }
 
+    /** Notice for passing the daily limit. It does not block anything. */
+    fun limit(
+        context: Context,
+        limitMinutes: Int,
+        onBack: () -> Unit,
+        onContinue: () -> Unit,
+    ): View {
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(context, 20), dp(context, 20), dp(context, 20), dp(context, 16))
+            background = box(context, SURFACE, 20, OUTLINE)
+            elevation = dp(context, 8).toFloat()
+        }
+        card.addView(text(context, "Límite diario", 12f, PRIMARY, bold = true))
+        card.addView(
+            spaced(text(context, "Llegaste a tus $limitMinutes min de hoy", 18f, bold = true), 6, context)
+        )
+        card.addView(
+            spaced(
+                text(
+                    context,
+                    "Es solo un aviso: tú decides. Cerrar aquí te devuelve tiempo para lo que importa.",
+                    14f,
+                    MUTED,
+                ),
+                6,
+                context,
+            )
+        )
+        val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        row.addView(
+            button(context, "Seguir", false, onContinue),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                .apply { marginEnd = dp(context, 8) },
+        )
+        row.addView(
+            button(context, "Volver a mi rutina", true, onBack),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+        )
+        card.addView(spaced(row, 12, context))
+        return card
+    }
+
     /** The full screen pause. [onChoose] receives what the user picked. */
     fun full(
         context: Context,
