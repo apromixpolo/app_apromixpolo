@@ -111,3 +111,7 @@
 | El motivo opcional (Cansancio, Aburrimiento, Inercia) se guarda en el teléfono (preferencias, últimos 200); aún no se muestra | Se mostrará en una rama aparte |
 | La rutina que menciona la pausa es la próxima pendiente de hoy; el texto del límite diario usa el uso de hoy en la lista negra | Igual que el diseño. Superar el límite diario aún no avisa: va en `feature/limit-enforcement` |
 | Esta versión cambia el `AndroidManifest` y el Kotlin: hay que reinstalar la app (no basta recargar) | Servicio nuevo en primer plano |
+| Al llegar al límite diario compartido sale un aviso (una vez por día y por límite) con "Seguir" y "Volver a mi rutina"; no bloquea | Regla aprobada: "Al superarlo avisa, no bloquea" |
+| El servicio nativo lleva su propio contador del día (empieza con lo que reporta Android al arrancar) y no suma el tiempo de la hora de regalo mientras corre | La hora de regalo no cuenta para el límite; el uso por hora no existe en Android |
+| El contador de "Redes sociales" en Hoy y en Uso sigue mostrando el tiempo total, incluida la hora de regalo ya usada | Android solo da el uso por día; restar la hora exigiría guardar el uso por tramos |
+| Si cambias el límite en Ajustes y ya lo habías superado, puede avisar otra vez | Es un límite nuevo |

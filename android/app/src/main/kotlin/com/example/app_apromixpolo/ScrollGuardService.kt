@@ -38,6 +38,7 @@ class ScrollGuardService : Service() {
     private var overlayPackage: String? = null
     private var lastTick = 0L
     private var awayMs = 0L
+    private lateinit var counter: DailyUsageCounter
 
     private val tick = object : Runnable {
         override fun run() {
@@ -51,6 +52,7 @@ class ScrollGuardService : Service() {
     override fun onCreate() {
         super.onCreate()
         tracker = ForegroundTracker(this)
+        counter = DailyUsageCounter(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -67,6 +69,7 @@ class ScrollGuardService : Service() {
             rules = ScrollRules(loaded.smallMinutes * 60_000L, loaded.fullMinutes * 60_000L)
         }
         config = loaded
+        if (counter.isNewDay()) counter.start(usedTodayMinutes() * 60_000L)
         lastTick = SystemClock.elapsedRealtime()
         handler.removeCallbacks(tick)
         handler.post(tick)
@@ -123,6 +126,17 @@ class ScrollGuardService : Service() {
             return
         }
 
+        if (inBlacklist && !WatchService.running && System.currentTimeMillis() >= config.giftUntil) {
+            // Day change while the service runs.
+            if (counter.isNewDay()) counter.start(0L)
+            counter.add(elapsed)
+            if (DailyLimitRules.shouldWarn(counter.usedMs, config.limitMinutes, counter.warnedFor)) {
+                counter.markWarned(config.limitMinutes)
+                showLimit(pkg!!)
+                return
+            }
+        }
+
         if (inBlacklist && !quiet) {
             awayMs = 0L
             when (rules.addScrolled(elapsed)) {
@@ -165,6 +179,33 @@ class ScrollGuardService : Service() {
                 hideOverlay()
                 rules.snooze()
             },
+        )
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP
+            y = (48 * resources.displayMetrics.density).toInt()
+            horizontalMargin = 0.04f
+        }
+        addOverlay(view, params, pkg)
+    }
+
+    private fun showLimit(pkg: String) {
+        if (!canDraw()) return
+        val view = ScrollOverlays.limit(
+            context = this,
+            limitMinutes = config.limitMinutes,
+            onBack = {
+                hideOverlay()
+                openApp("/today")
+            },
+            onContinue = { hideOverlay() },
         )
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
